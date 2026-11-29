@@ -33,11 +33,11 @@ android {
   compileSdk { this.version = release(37) { minorApiLevel = 0 } }
 
   defaultConfig {
-    applicationId = "com.google.aiedge.gallery"
+    applicationId = "io.github.kestrelmobileai.kestrel"
     minSdk = 31
     targetSdk = 37
     versionCode = 53
-    versionName = "1.0.24"
+    versionName = "0.1.0"
 
     // Needed for HuggingFace auth workflows.
     // Use the scheme of the "Redirect URLs" in HuggingFace app.
@@ -49,6 +49,9 @@ android {
     buildConfigField("String", "FEEDBACK_API_KEY", "\"\"")
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+    // Kestrel AI targets 64-bit ARM phones (Pixel / Tensor) only; drops x86 emulator libs.
+    ndk { abiFilters += listOf("arm64-v8a") }
   }
 
   buildTypes {

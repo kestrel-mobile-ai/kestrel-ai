@@ -87,6 +87,10 @@ android {
     buildConfig = true
   }
   packaging { jniLibs { pickFirsts.add("**/liblitertlm_jni.so") } }
+
+  // Bundle Kestrel's model list (single source of truth in the repo) as an app asset,
+  // used as an offline fallback on first launch.
+  sourceSets { getByName("main") { assets.srcDir("../../../model_allowlists/kestrel") } }
 }
 
 kotlin {

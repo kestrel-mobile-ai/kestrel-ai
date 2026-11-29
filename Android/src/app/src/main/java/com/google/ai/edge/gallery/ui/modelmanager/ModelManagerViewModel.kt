@@ -26,7 +26,6 @@ import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.ai.edge.gallery.AppLifecycleProvider
-import com.google.ai.edge.gallery.BuildConfig
 import com.google.ai.edge.gallery.R
 import com.google.ai.edge.gallery.common.ProjectConfig
 import com.google.ai.edge.gallery.common.SystemPromptHelper
@@ -132,8 +131,13 @@ import net.openid.appauth.ResponseTypeValues
 private const val TAG = "AGModelManagerViewModel"
 private const val TEXT_INPUT_HISTORY_MAX_SIZE = 50
 private const val MODEL_ALLOWLIST_FILENAME = "model_allowlist.json"
-private const val ALLOWLIST_BASE_URL =
-  "https://raw.githubusercontent.com/google-ai-edge/gallery/refs/heads/main/model_allowlists"
+/**
+ * Kestrel AI's model list, kept in the project repo so it doesn't depend on upstream's
+ * version-numbered files. A copy is bundled in the APK as [BUNDLED_ALLOWLIST_ASSET].
+ */
+private const val ALLOWLIST_URL =
+  "https://raw.githubusercontent.com/kestrel-mobile-ai/kestrel-ai/main/model_allowlists/kestrel/model_allowlist.json"
+private const val BUNDLED_ALLOWLIST_ASSET = "model_allowlist.json"
 
 /**
  * Longest time [ModelManagerViewModel.initializeModel] waits for an in-flight cleanup of the same
@@ -2348,8 +2352,7 @@ constructor(
 
         if (modelAllowlist == null) {
           // Load from github.
-          var version = BuildConfig.VERSION_NAME.replace(".", "_")
-          val url = getAllowlistUrl(version)
+          val url = ALLOWLIST_URL
           Log.d(TAG, "Loading model allowlist from internet. Url: $url")
           val data = getJsonResponse<ModelAllowlist>(url = url)
           modelAllowlist = data?.jsonObj
@@ -2357,6 +2360,10 @@ constructor(
           if (modelAllowlist == null) {
             Log.w(TAG, "Failed to load model allowlist from internet. Trying to load it from disk")
             modelAllowlist = readModelAllowlistFromDisk()
+            if (modelAllowlist == null) {
+              Log.w(TAG, "No cached model allowlist. Using the copy bundled with the app")
+              modelAllowlist = readBundledModelAllowlist()
+            }
           } else {
             Log.d(TAG, "Done: loading model allowlist from internet")
             saveModelAllowlistToDisk(modelAllowlistContent = data?.textContent ?: "{}")
@@ -2546,6 +2553,18 @@ constructor(
     }
 
     return null
+  }
+
+  /** Reads the model allowlist shipped in the APK's assets, used when offline on first launch. */
+  private fun readBundledModelAllowlist(): ModelAllowlist? {
+    return try {
+      val content =
+        context.assets.open(BUNDLED_ALLOWLIST_ASSET).bufferedReader().use { it.readText() }
+      Gson().fromJson(content, ModelAllowlist::class.java)
+    } catch (e: Exception) {
+      Log.e(TAG, "failed to read bundled model allowlist", e)
+      null
+    }
   }
 
   private fun createEmptyUiState(): ModelManagerUiState {
@@ -2793,10 +2812,6 @@ constructor(
     storageManager.getModelDownloadStatus(model)
 
   fun isModelDownloaded(model: Model): Boolean = storageManager.isModelDownloaded(model)
-}
-
-private fun getAllowlistUrl(version: String): String {
-  return "$ALLOWLIST_BASE_URL/${version}.json"
 }
 
 /**

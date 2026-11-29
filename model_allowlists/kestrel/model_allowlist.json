@@ -360,6 +360,40 @@
       "variantLabel": "TPU"
     },
     {
+      "name": "Gemma3-1B-IT TPU 4K (community)",
+      "modelId": "litert-community/Gemma3-1B-IT-Tensor-NPU",
+      "modelFile": "-",
+      "description": "Community int8 build of [google/Gemma-3-1B-IT](https://huggingface.co/google/Gemma-3-1B-IT) precompiled for the Google Tensor NPU with a 4096-token context, by @xThr45hx. Verified by its author on a retail Pixel 11 Pro XL (Tensor G6). Text only. Not an official Google release.",
+      "sizeInBytes": -1,
+      "minDeviceMemoryInGb": 6,
+      "commitHash": "-",
+      "socToModelFiles": {
+        "tensor g5": {
+          "modelFile": "Gemma3-1B-IT_int8_aot_ekv4096_G5.litertlm",
+          "commitHash": "1e14d0b91070f0fab29071364412299b688e5b68",
+          "sizeInBytes": 1653210512
+        },
+        "tensor g6": {
+          "modelFile": "Gemma3-1B-IT_int8_aot_ekv4096_G6.litertlm",
+          "commitHash": "1e14d0b91070f0fab29071364412299b688e5b68",
+          "sizeInBytes": 2110160272
+        }
+      },
+      "defaultConfig": {
+        "topK": 64,
+        "topP": 0.95,
+        "temperature": 1.0,
+        "maxTokens": 4096,
+        "accelerators": "npu"
+      },
+      "taskTypes": [
+        "llm_chat",
+        "llm_prompt_lab"
+      ],
+      "parentModelName": "Gemma3-1B-IT",
+      "variantLabel": "TPU 4K"
+    },
+    {
       "name": "Qwen2.5-1.5B-Instruct",
       "modelId": "litert-community/Qwen2.5-1.5B-Instruct",
       "modelFile": "Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm",

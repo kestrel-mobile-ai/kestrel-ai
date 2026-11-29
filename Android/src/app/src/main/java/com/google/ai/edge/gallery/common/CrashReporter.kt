@@ -44,7 +44,17 @@ object CrashReporter {
   private const val PREFS = "kestrel_crash_reporter"
   private const val KEY_LAST_SEEN_EXIT = "last_seen_exit_timestamp"
   private const val JAVA_CRASH_FILE = "last_java_crash.txt"
-  private const val LOG_LINES = 1500
+  private const val LOG_LINES_SCANNED = 6000
+  private const val LOG_LINES_KEPT = 400
+  private const val MAX_LINE_CHARS = 600
+
+  /** Log tags/keywords relevant to model loading and the TPU/NPU stack. */
+  private val RELEVANT =
+    Regex(
+      "litert|tflite|edgetpu|darwinn|dispatch|npu|tpu|tensor|AGLlm|AGBenchmark|LlmChat|" +
+        "AndroidRuntime|DEBUG|libc|lowmemory|OutOfMemory",
+      RegexOption.IGNORE_CASE,
+    )
   private const val MAX_REPORT_CHARS = 200_000
 
   /** Records Java/Kotlin stack traces to a file before the default handler kills the process. */
@@ -128,7 +138,7 @@ object CrashReporter {
         }
       }
       appendLine()
-      appendLine("--- Recent app log (last $LOG_LINES lines) ---")
+      appendLine("--- Relevant app log (engine, TPU/NPU, warnings and errors) ---")
       appendLine(readOwnLog())
     }
     return report.take(MAX_REPORT_CHARS)
@@ -138,10 +148,19 @@ object CrashReporter {
   private fun readOwnLog(): String {
     return try {
       val process =
-        ProcessBuilder("logcat", "-d", "-v", "threadtime", "-t", LOG_LINES.toString())
+        ProcessBuilder("logcat", "-d", "-v", "threadtime", "-t", LOG_LINES_SCANNED.toString())
           .redirectErrorStream(true)
           .start()
-      process.inputStream.bufferedReader().use { it.readText() }
+      val lines = process.inputStream.bufferedReader().use { it.readLines() }
+      // Keep warnings/errors and lines from the model runtime; skip noisy debug dumps.
+      lines
+        .filter { line ->
+          val level = line.split(Regex("\\s+")).getOrNull(4)
+          level == "W" || level == "E" || level == "F" || RELEVANT.containsMatchIn(line)
+        }
+        .filterNot { it.contains("AGModelManagerViewModel: Allowlist:") }
+        .takeLast(LOG_LINES_KEPT)
+        .joinToString("\n") { if (it.length > MAX_LINE_CHARS) it.take(MAX_LINE_CHARS) + "…" else it }
     } catch (e: Exception) {
       "(log unavailable: ${e.message})"
     }

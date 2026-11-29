@@ -17,6 +17,7 @@ package com.google.ai.edge.gallery.ui.benchmark
 
 import android.content.Context
 import android.util.Log
+import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.ai.edge.gallery.BuildConfig
@@ -44,11 +45,13 @@ import kotlin.random.Random
 import kotlin.time.DurationUnit
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 
 private const val TAG = "AGBenchmarkVM"
 
@@ -140,7 +143,6 @@ open class BenchmarkViewModel(
         )
       Log.d(TAG, "Running benchmark: ${parts.joinToString("\n")}")
 
-      // TODO: handle error.
       val startMs = System.currentTimeMillis()
       val prefillSpeeds = mutableListOf<Double>()
       val decodeSpeeds = mutableListOf<Double>()
@@ -163,6 +165,7 @@ open class BenchmarkViewModel(
           needCleanUpCacheDir = false
         }
         Log.d(TAG, "Using benchmark cache dir: $cacheDirPath")
+        try {
         val backend: Backend =
           when (accelerator.lowercase()) {
             "gpu" -> Backend.GPU()
@@ -197,6 +200,24 @@ open class BenchmarkViewModel(
           setRunProgress(completedRunCount = i + 1)
         }
         endMs = System.currentTimeMillis()
+        } catch (e: Exception) {
+          // Engine creation can fail (e.g. a TPU model the device runtime can't run). Report it
+          // instead of crashing the app.
+          Log.e(TAG, "Benchmark failed for ${model.name} on $accelerator", e)
+          if (needCleanUpCacheDir) benchmarkCacheDir.deleteRecursively()
+          setRunning(running = false)
+          setShowResultsViewer(showResultsViewer = false)
+          val message = e.message?.lineSequence()?.lastOrNull { it.isNotBlank() }?.trim() ?: e.toString()
+          withContext(Dispatchers.Main) {
+            Toast.makeText(
+                appContext,
+                "Benchmark failed on ${accelerator.uppercase()}: $message",
+                Toast.LENGTH_LONG,
+              )
+              .show()
+          }
+          return@launch
+        }
         if (needCleanUpCacheDir) {
           benchmarkCacheDir.deleteRecursively()
           Log.d(TAG, "Cleaned up benchmark cache dir: ${benchmarkCacheDir.absolutePath}")

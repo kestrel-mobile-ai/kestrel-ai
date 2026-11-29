@@ -45,6 +45,10 @@ upstream improvements easy.
 | Release (Play Store) | `io.github.kestrelmobileai.kestrel` | Kestrel AI | private upload key |
 | Debug / GitHub test builds | `io.github.kestrelmobileai.kestrel.dev` | Kestrel AI Dev | shared public dev key |
 
+## Privacy
+
+Kestrel AI collects no analytics and sends no chats or files off your device. See the [Privacy Policy](PRIVACY.md).
+
 ## Contact
 
 Project email: kestrel.ai.app@gmail.com. Bugs and feature requests: please open a GitHub issue.

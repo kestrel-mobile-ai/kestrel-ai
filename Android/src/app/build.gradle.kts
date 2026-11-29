@@ -39,10 +39,9 @@ android {
     versionCode = 53
     versionName = "0.1.0"
 
-    // Needed for HuggingFace auth workflows.
-    // Use the scheme of the "Redirect URLs" in HuggingFace app.
-    manifestPlaceholders["appAuthRedirectScheme"] =
-        "REPLACE_WITH_YOUR_REDIRECT_SCHEME_IN_HUGGINGFACE_APP"
+    // Hugging Face sign-in redirect scheme; must match ProjectConfig.redirectUri
+    // (the application ID). Overridden for the debug build type below.
+    manifestPlaceholders["appAuthRedirectScheme"] = "io.github.kestrelmobileai.kestrel"
     manifestPlaceholders["applicationName"] = "com.google.ai.edge.gallery.GalleryApplication"
     manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
 
@@ -71,6 +70,7 @@ android {
     debug {
       applicationIdSuffix = ".dev"
       versionNameSuffix = "-dev"
+      manifestPlaceholders["appAuthRedirectScheme"] = "io.github.kestrelmobileai.kestrel.dev"
     }
     release {
       isMinifyEnabled = false

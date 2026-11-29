@@ -326,6 +326,40 @@
       ]
     },
     {
+      "name": "Gemma3-1B-IT TPU",
+      "modelId": "litert-community/Gemma3-1B-IT",
+      "modelFile": "-",
+      "description": "A variant of [google/Gemma-3-1B-IT](https://huggingface.co/google/Gemma-3-1B-IT) with 8-bit quantization ready for deployment on Android using [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM/blob/main/docs/api/kotlin/getting_started.md).",
+      "sizeInBytes": -1,
+      "minDeviceMemoryInGb": 6,
+      "commitHash": "-",
+      "socToModelFiles": {
+        "tensor g5": {
+          "modelFile": "Gemma3-1B-IT_q8_ekv1280_Google_Tensor_G5.litertlm",
+          "commitHash": "a9bd85643f05cdb1e5cd5af7ba4e74b0e8210ca0",
+          "sizeInBytes": 2018723808
+        },
+        "tensor g6": {
+          "modelFile": "Gemma3-1B-IT_q8_ekv1280_Google_Tensor_G6.litertlm",
+          "commitHash": "a9bd85643f05cdb1e5cd5af7ba4e74b0e8210ca0",
+          "sizeInBytes": 2026063840
+        }
+      },
+      "defaultConfig": {
+        "topK": 64,
+        "topP": 0.95,
+        "temperature": 1.0,
+        "maxTokens": 1280,
+        "accelerators": "npu"
+      },
+      "taskTypes": [
+        "llm_chat",
+        "llm_prompt_lab"
+      ],
+      "parentModelName": "Gemma3-1B-IT",
+      "variantLabel": "TPU"
+    },
+    {
       "name": "Qwen2.5-1.5B-Instruct",
       "modelId": "litert-community/Qwen2.5-1.5B-Instruct",
       "modelFile": "Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm",
@@ -408,6 +442,42 @@
       "bestForTaskTypes": [
         "llm_mobile_actions"
       ]
+    },
+    {
+      "name": "MobileActions-270M TPU",
+      "modelId": "litert-community/functiongemma-270m-ft-mobile-actions",
+      "modelFile": "-",
+      "description": "Fine-tuned Function Gemma 270M model for Mobile Actions.",
+      "sizeInBytes": -1,
+      "minDeviceMemoryInGb": 6,
+      "commitHash": "-",
+      "socToModelFiles": {
+        "tensor g5": {
+          "modelFile": "functiongemma-270m-ft-mobile-actions_Google_Tensor_G5.litertlm",
+          "commitHash": "322205aa5b7b724bd3afa025a760a7577078ac6a",
+          "sizeInBytes": 556557392
+        },
+        "tensor g6": {
+          "modelFile": "functiongemma-270m-ft-mobile-actions_Google_Tensor_G6.litertlm",
+          "commitHash": "322205aa5b7b724bd3afa025a760a7577078ac6a",
+          "sizeInBytes": 556917840
+        }
+      },
+      "defaultConfig": {
+        "topK": 64,
+        "topP": 0.95,
+        "temperature": 0.0,
+        "maxTokens": 1024,
+        "accelerators": "npu"
+      },
+      "taskTypes": [
+        "llm_mobile_actions"
+      ],
+      "bestForTaskTypes": [
+        "llm_mobile_actions"
+      ],
+      "parentModelName": "MobileActions-270M",
+      "variantLabel": "TPU"
     },
     {
       "name": "Magic touch",

@@ -59,3 +59,18 @@ jobs:
           notes_file=".github/release-notes/${TAG}.md"
           if [ -f "$notes_file" ]; then notes=(--notes-file "$notes_file"); else notes=(--generate-notes); fi
           gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Kestrel AI ${TAG#v}" $flags "${notes[@]}"
+
+      - name: Delete old pre-releases
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEEP: "3"
+        run: |
+          # Keep the newest $KEEP pre-releases; full releases are never deleted.
+          gh release list --limit 100 --json tagName,isPrerelease,createdAt \
+            --jq '[.[] | select(.isPrerelease)] | sort_by(.createdAt) | reverse | .[env.KEEP|tonumber:] | .[].tagName' |
+          while read -r old; do
+            [ -n "$old" ] || continue
+            echo "Deleting old pre-release $old"
+            gh release delete "$old" --yes --cleanup-tag
+          done

@@ -491,7 +491,7 @@ fun SettingsDialog(
               style = MaterialTheme.typography.bodySmall,
             )
             for (flag in NpuRuntime.TpuFlag.entries) {
-              var value by remember { mutableStateOf(NpuRuntime.flagValue(context, flag)) }
+              var value by remember { mutableStateOf(NpuRuntime.flagOverride(context, flag)) }
               Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth(),
@@ -503,7 +503,18 @@ fun SettingsDialog(
                     NpuRuntime.setFlagValue(context, flag, value)
                   }
                 ) {
-                  Text(when (value) { null -> "Default"; true -> "On"; false -> "Off" })
+                  Text(
+                    when (value) {
+                      null ->
+                        when (flag.kestrelDefault) {
+                          true -> "Default (On)"
+                          false -> "Default (Off)"
+                          null -> "Default"
+                        }
+                      true -> "On"
+                      false -> "Off"
+                    }
+                  )
                 }
               }
             }

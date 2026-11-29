@@ -119,16 +119,27 @@ object NpuRuntime {
    * default (null), forced on, or forced off from Settings.
    */
   @OptIn(ExperimentalApi::class)
-  enum class TpuFlag(val label: String, val apply: (Boolean?) -> Unit) {
-    YNNPACK("Fast CPU kernels (YNNPACK)", { ExperimentalFlags.enableYnnpack = it }),
-    HW_CACHE_UPDATE("KV cache update on TPU", { ExperimentalFlags.useHwCacheUpdateForNpu = it }),
-    HW_MASKING("Attention masking on TPU", { ExperimentalFlags.useHwMaskingForNpu = it }),
-    NEON_SAMPLING("NEON greedy sampling", { ExperimentalFlags.enableNeonForNpuGreedySampling = it }),
-    HW_PLE("Per-layer embeddings on TPU", { ExperimentalFlags.useHwPleForNpu = it }),
+  enum class TpuFlag(
+    val label: String,
+    /** Kestrel's default; null leaves the engine default. */
+    val kestrelDefault: Boolean?,
+    val apply: (Boolean?) -> Unit,
+  ) {
+    YNNPACK("Fast CPU kernels (YNNPACK)", null, { ExperimentalFlags.enableYnnpack = it }),
+    // On a Pixel 11 Pro (Tensor G6), Gemma 3 1B decode went from ~2.6 min to 0.84 s for a short
+    // reply with these two on: otherwise each token round-trips the KV cache/mask via the CPU.
+    HW_CACHE_UPDATE("KV cache update on TPU", true, { ExperimentalFlags.useHwCacheUpdateForNpu = it }),
+    HW_MASKING("Attention masking on TPU", true, { ExperimentalFlags.useHwMaskingForNpu = it }),
+    NEON_SAMPLING("NEON greedy sampling", null, { ExperimentalFlags.enableNeonForNpuGreedySampling = it }),
+    HW_PLE("Per-layer embeddings on TPU", null, { ExperimentalFlags.useHwPleForNpu = it }),
   }
 
-  /** null = engine default. */
-  fun flagValue(context: Context, flag: TpuFlag): Boolean? {
+  /** Effective value: the user's override, else Kestrel's default (null = engine default). */
+  fun flagValue(context: Context, flag: TpuFlag): Boolean? =
+    flagOverride(context, flag) ?: flag.kestrelDefault
+
+  /** The user's override from Settings; null means "Default". */
+  fun flagOverride(context: Context, flag: TpuFlag): Boolean? {
     val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     return when (prefs.getString("flag_${flag.name}", "default")) {
       "on" -> true

@@ -66,6 +66,12 @@ android {
   }
 
   buildTypes {
+    // Test builds (GitHub releases, shared public key) install as a separate app
+    // "Kestrel AI Dev" so they never collide with the Play Store version.
+    debug {
+      applicationIdSuffix = ".dev"
+      versionNameSuffix = "-dev"
+    }
     release {
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

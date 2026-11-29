@@ -38,7 +38,12 @@ It is not affiliated with or endorsed by Google. See [NOTICE](NOTICE) and the or
 [upstream README](docs/UPSTREAM_README.md).
 
 Kotlin package names (`com.google.ai.edge.gallery`) are intentionally unchanged to keep merging
-upstream improvements easy. The installed app ID is `io.github.kestrelmobileai.kestrel`.
+upstream improvements easy.
+
+| Build | App ID | Name | Signing |
+|---|---|---|---|
+| Release (Play Store) | `io.github.kestrelmobileai.kestrel` | Kestrel AI | private upload key |
+| Debug / GitHub test builds | `io.github.kestrelmobileai.kestrel.dev` | Kestrel AI Dev | shared public dev key |
 
 ## Contact
 

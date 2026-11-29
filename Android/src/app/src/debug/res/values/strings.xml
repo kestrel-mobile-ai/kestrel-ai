@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Overrides for debug/test builds so they are distinguishable from the Play version. -->
+<resources>
+  <string name="app_name" translatable="false">Kestrel AI Dev</string>
+</resources>

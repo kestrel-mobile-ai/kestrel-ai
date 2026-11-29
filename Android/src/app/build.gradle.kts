@@ -54,6 +54,17 @@ android {
     ndk { abiFilters += listOf("arm64-v8a") }
   }
 
+  // Shared, publicly committed development key so every test build (local or CI) can update
+  // the previous one in place. NOT for Play Store releases: those need a private upload key.
+  signingConfigs {
+    getByName("debug") {
+      storeFile = file("kestrel-dev.keystore")
+      storePassword = "kestrel-dev"
+      keyAlias = "kestrel-dev"
+      keyPassword = "kestrel-dev"
+    }
+  }
+
   buildTypes {
     release {
       isMinifyEnabled = false

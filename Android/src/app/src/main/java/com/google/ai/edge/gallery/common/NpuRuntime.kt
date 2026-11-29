@@ -21,6 +21,8 @@ import android.content.Intent
 import android.util.Log
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Engine
+import com.google.ai.edge.litertlm.ExperimentalApi
+import com.google.ai.edge.litertlm.ExperimentalFlags
 import com.google.ai.edge.litertlm.LogSeverity
 import java.io.File
 import kotlin.system.exitProcess
@@ -112,19 +114,65 @@ object NpuRuntime {
     }
   }
 
+  /**
+   * LiteRT-LM experimental flags that affect NPU performance. Each can be left at the engine
+   * default (null), forced on, or forced off from Settings.
+   */
+  @OptIn(ExperimentalApi::class)
+  enum class TpuFlag(val label: String, val apply: (Boolean?) -> Unit) {
+    YNNPACK("Fast CPU kernels (YNNPACK)", { ExperimentalFlags.enableYnnpack = it }),
+    HW_CACHE_UPDATE("KV cache update on TPU", { ExperimentalFlags.useHwCacheUpdateForNpu = it }),
+    HW_MASKING("Attention masking on TPU", { ExperimentalFlags.useHwMaskingForNpu = it }),
+    NEON_SAMPLING("NEON greedy sampling", { ExperimentalFlags.enableNeonForNpuGreedySampling = it }),
+    HW_PLE("Per-layer embeddings on TPU", { ExperimentalFlags.useHwPleForNpu = it }),
+  }
+
+  /** null = engine default. */
+  fun flagValue(context: Context, flag: TpuFlag): Boolean? {
+    val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    return when (prefs.getString("flag_${flag.name}", "default")) {
+      "on" -> true
+      "off" -> false
+      else -> null
+    }
+  }
+
+  fun setFlagValue(context: Context, flag: TpuFlag, value: Boolean?) {
+    val stored = when (value) { true -> "on"; false -> "off"; null -> "default" }
+    context
+      .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+      .edit()
+      .putString("flag_${flag.name}", stored)
+      .apply()
+  }
+
+  private fun applyFlags(context: Context) {
+    for (flag in TpuFlag.entries) {
+      try {
+        flag.apply(flagValue(context, flag))
+      } catch (t: Throwable) {
+        Log.w(TAG, "Could not set ${flag.name}", t)
+      }
+    }
+  }
+
   /** The TPU backend chosen in Settings, using the selected dispatch runtime for the NPU path. */
-  fun backend(context: Context): Backend =
-    if (backendMode(context) == BACKEND_GOOGLE_TENSOR) {
+  fun backend(context: Context): Backend {
+    applyFlags(context)
+    Log.i(TAG, "TPU settings: ${describe(context)}")
+    return if (backendMode(context) == BACKEND_GOOGLE_TENSOR) {
       Log.i(TAG, "Using LiteRT-LM Google Tensor backend")
       Backend.GOOGLE_TENSOR()
     } else {
       Backend.NPU(nativeLibraryDir = libraryDir(context))
     }
+  }
 
   /** One-line summary for reports. */
   fun describe(context: Context): String =
     "backend=${backendMode(context)}, runtime=${activeVersion(context)}, " +
-      "verboseLogs=${verboseLogs(context)}"
+      "verboseLogs=${verboseLogs(context)}, flags=" +
+      TpuFlag.entries.joinToString(",") { "${it.name}:${flagValue(context, it) ?: "default"}" }
 
   /** Directory containing libLiteRtDispatch_GoogleTensor.so for the active version. */
   fun libraryDir(context: Context): String {

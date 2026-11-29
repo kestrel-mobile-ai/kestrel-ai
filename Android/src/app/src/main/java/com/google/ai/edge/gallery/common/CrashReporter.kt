@@ -156,10 +156,43 @@ object CrashReporter {
         appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), build ${Build.ID}")
         appendLine("TPU: ${NpuRuntime.describe(context)}")
         appendLine()
-        appendLine("--- Relevant app log (engine, TPU/NPU, warnings and errors) ---")
-        appendLine(readOwnLog())
+        val lines = readRawLog(DIAGNOSTIC_LINES_SCANNED)
+        appendLine("--- Busiest log tags (last ${lines.size} lines) ---")
+        lines
+          .mapNotNull { line -> line.split(Regex("\\s+"), limit = 7).getOrNull(5)?.removeSuffix(":") }
+          .groupingBy { it }
+          .eachCount()
+          .entries
+          .sortedByDescending { it.value }
+          .take(15)
+          .forEach { appendLine("${it.value}\t${it.key}") }
+        appendLine()
+        appendLine("--- Engine / TPU log ---")
+        appendLine(
+          lines
+            .filter { RELEVANT.containsMatchIn(it) && !it.contains("AGModelManagerViewModel: Allowlist:") }
+            .takeLast(LOG_LINES_KEPT)
+            .joinToString("\n") { it.take(MAX_LINE_CHARS) }
+        )
+        appendLine()
+        appendLine("--- Last 60 log lines (unfiltered) ---")
+        appendLine(lines.takeLast(60).joinToString("\n") { it.take(MAX_LINE_CHARS) })
       }
       .take(MAX_REPORT_CHARS)
+
+  private const val DIAGNOSTIC_LINES_SCANNED = 30000
+
+  private fun readRawLog(lineCount: Int): List<String> =
+    try {
+      ProcessBuilder("logcat", "-d", "-v", "threadtime", "-t", lineCount.toString())
+        .redirectErrorStream(true)
+        .start()
+        .inputStream
+        .bufferedReader()
+        .use { it.readLines() }
+    } catch (e: Exception) {
+      listOf("(log unavailable: ${e.message})")
+    }
 
   /** Copies [buildDiagnosticReport] to the clipboard. */
   fun copyDiagnosticReport(context: Context) {

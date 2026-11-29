@@ -16,6 +16,7 @@
 
 package com.google.ai.edge.gallery.ui.home
 
+import androidx.compose.material3.TextButton
 import com.google.ai.edge.gallery.common.CrashReporter
 import com.google.ai.edge.gallery.common.NpuRuntime
 import com.google.android.gms.oss.licenses.OssLicensesMenuActivity
@@ -477,6 +478,34 @@ fun SettingsDialog(
             }
             OutlinedButton(onClick = { CrashReporter.copyDiagnosticReport(context) }) {
               Text("Copy diagnostic log")
+            }
+
+            // Advanced TPU flags: each cycles Default -> On -> Off.
+            Text(
+              "Advanced TPU flags (experimental)",
+              style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+              modifier = Modifier.padding(top = 8.dp),
+            )
+            Text(
+              "Tap to cycle Default, On, Off. Applies the next time a TPU model loads.",
+              style = MaterialTheme.typography.bodySmall,
+            )
+            for (flag in NpuRuntime.TpuFlag.entries) {
+              var value by remember { mutableStateOf(NpuRuntime.flagValue(context, flag)) }
+              Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
+              ) {
+                Text(flag.label, modifier = Modifier.weight(1f))
+                TextButton(
+                  onClick = {
+                    value = when (value) { null -> true; true -> false; false -> null }
+                    NpuRuntime.setFlagValue(context, flag, value)
+                  }
+                ) {
+                  Text(when (value) { null -> "Default"; true -> "On"; false -> "Off" })
+                }
+              }
             }
           }
 

@@ -40,6 +40,10 @@ It is not affiliated with or endorsed by Google. See [NOTICE](NOTICE) and the or
 Kotlin package names (`com.google.ai.edge.gallery`) are intentionally unchanged to keep merging
 upstream improvements easy. The installed app ID is `io.github.kestrelmobileai.kestrel`.
 
+## Contact
+
+Project email: kestrel.ai.app@gmail.com. Bugs and feature requests: please open a GitHub issue.
+
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE). Individual models are subject to their own licenses.

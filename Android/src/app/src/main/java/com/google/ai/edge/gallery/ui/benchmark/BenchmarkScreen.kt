@@ -16,6 +16,11 @@
 
 package com.google.ai.edge.gallery.ui.benchmark
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
+import com.google.ai.edge.gallery.common.NpuRuntime
 import android.os.Bundle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -335,6 +340,47 @@ fun BenchmarkScreen(
           contentPadding = SMALL_BUTTON_CONTENT_PADDING,
         ) {
           Text(stringResource(R.string.continue_button_label))
+        }
+      },
+    )
+  }
+
+  // Shown when a run fails (e.g. a TPU model the runtime can't load), with copyable details.
+  uiState.errorReport?.let { report ->
+    val context = LocalContext.current
+    val firstError =
+      report.substringAfter("--- Error ---").lineSequence().map { it.trim() }
+        .lastOrNull { it.startsWith("└") || it.contains("Exception") }
+        ?.removePrefix("└")?.trim() ?: "Unknown error"
+    AlertDialog(
+      title = { Text("Benchmark failed") },
+      text = {
+        Text(
+          "$firstError\n\nTPU runtime: ${NpuRuntime.activeVersion(context)}. You can try another " +
+            "TPU runtime in Settings. Copy the details to report the problem."
+        )
+      },
+      onDismissRequest = { viewModel.clearErrorReport() },
+      dismissButton = {
+        OutlinedButton(
+          onClick = { viewModel.clearErrorReport() },
+          contentPadding = SMALL_BUTTON_CONTENT_PADDING,
+        ) {
+          Text(stringResource(R.string.close))
+        }
+      },
+      confirmButton = {
+        Button(
+          onClick = {
+            context
+              .getSystemService(ClipboardManager::class.java)
+              ?.setPrimaryClip(ClipData.newPlainText("Kestrel AI benchmark failure", report))
+            Toast.makeText(context, "Details copied", Toast.LENGTH_SHORT).show()
+            viewModel.clearErrorReport()
+          },
+          contentPadding = SMALL_BUTTON_CONTENT_PADDING,
+        ) {
+          Text("Copy details")
         }
       },
     )

@@ -145,7 +145,7 @@ object CrashReporter {
   }
 
   /** Apps can read log lines written by their own UID, including from the previous process. */
-  private fun readOwnLog(): String {
+  fun readOwnLog(): String {
     return try {
       val process =
         ProcessBuilder("logcat", "-d", "-v", "threadtime", "-t", LOG_LINES_SCANNED.toString())

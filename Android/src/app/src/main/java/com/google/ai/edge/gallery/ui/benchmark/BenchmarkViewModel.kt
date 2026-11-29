@@ -15,9 +15,11 @@
  */
 package com.google.ai.edge.gallery.ui.benchmark
 
+import com.google.ai.edge.gallery.common.CrashReporter
+import com.google.ai.edge.gallery.common.NpuRuntime
 import android.content.Context
 import android.util.Log
-import android.widget.Toast
+import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.ai.edge.gallery.BuildConfig
@@ -45,13 +47,11 @@ import kotlin.random.Random
 import kotlin.time.DurationUnit
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withContext
 
 private const val TAG = "AGBenchmarkVM"
 
@@ -80,6 +80,8 @@ data class BenchmarkUiState(
   val running: Boolean = false,
   val totalRunCount: Int = 0,
   val completedRunCount: Int = 0,
+  /** Details of the last failed run, shown in a dialog with a copy button. */
+  val errorReport: String? = null,
 )
 
 /**
@@ -170,7 +172,7 @@ open class BenchmarkViewModel(
           when (accelerator.lowercase()) {
             "gpu" -> Backend.GPU()
             "npu",
-            "tpu" -> Backend.NPU(nativeLibraryDir = appContext.applicationInfo.nativeLibraryDir)
+            "tpu" -> NpuRuntime.backend(appContext)
             else -> Backend.CPU()
           }
         val modelPath = model.getPath(context = appContext)
@@ -207,15 +209,22 @@ open class BenchmarkViewModel(
           if (needCleanUpCacheDir) benchmarkCacheDir.deleteRecursively()
           setRunning(running = false)
           setShowResultsViewer(showResultsViewer = false)
-          val message = e.message?.lineSequence()?.lastOrNull { it.isNotBlank() }?.trim() ?: e.toString()
-          withContext(Dispatchers.Main) {
-            Toast.makeText(
-                appContext,
-                "Benchmark failed on ${accelerator.uppercase()}: $message",
-                Toast.LENGTH_LONG,
-              )
-              .show()
+          val report = buildString {
+            appendLine("Kestrel AI benchmark failure")
+            appendLine("App: ${BuildConfig.APPLICATION_ID} ${BuildConfig.VERSION_NAME}")
+            appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}, SoC ${Build.SOC_MODEL}")
+            appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), build ${Build.ID}")
+            appendLine("Model: ${model.name} (${model.getPath(context = appContext).substringAfterLast('/')})")
+            appendLine("Accelerator: $accelerator, prefill $prefillTokens, decode $decodeTokens")
+            appendLine("TPU runtime: ${NpuRuntime.activeVersion(appContext)}")
+            appendLine()
+            appendLine("--- Error ---")
+            appendLine(Log.getStackTraceString(e).lineSequence().take(15).joinToString("\n"))
+            appendLine()
+            appendLine("--- Relevant app log ---")
+            appendLine(CrashReporter.readOwnLog())
           }
+          _uiState.update { it.copy(errorReport = report) }
           return@launch
         }
         if (needCleanUpCacheDir) {
@@ -257,6 +266,10 @@ open class BenchmarkViewModel(
 
       setRunning(running = false)
     }
+  }
+
+  fun clearErrorReport() {
+    _uiState.update { it.copy(errorReport = null) }
   }
 
   fun setShowResultsViewer(showResultsViewer: Boolean) {

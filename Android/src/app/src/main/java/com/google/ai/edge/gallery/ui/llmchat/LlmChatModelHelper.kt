@@ -16,6 +16,7 @@
 
 package com.google.ai.edge.gallery.ui.llmchat
 
+import com.google.ai.edge.gallery.common.NpuRuntime
 import android.content.Context
 import android.graphics.Bitmap
 import android.util.Log
@@ -203,8 +204,8 @@ object LlmChatModelHelper : LlmModelHelper {
       when (model.currentVisionAccelerator) {
         Accelerator.CPU -> Backend.CPU()
         Accelerator.GPU -> Backend.GPU()
-        Accelerator.NPU -> Backend.NPU(nativeLibraryDir = context.applicationInfo.nativeLibraryDir)
-        Accelerator.TPU -> Backend.NPU(nativeLibraryDir = context.applicationInfo.nativeLibraryDir)
+        Accelerator.NPU -> NpuRuntime.backend(context)
+        Accelerator.TPU -> NpuRuntime.backend(context)
         else -> Backend.GPU()
       }
     val shouldEnableImage = supportImage
@@ -213,8 +214,8 @@ object LlmChatModelHelper : LlmModelHelper {
       when (model.currentAccelerator ?: Accelerator.GPU) {
         Accelerator.CPU -> Backend.CPU()
         Accelerator.GPU -> Backend.GPU()
-        Accelerator.NPU -> Backend.NPU(nativeLibraryDir = context.applicationInfo.nativeLibraryDir)
-        Accelerator.TPU -> Backend.NPU(nativeLibraryDir = context.applicationInfo.nativeLibraryDir)
+        Accelerator.NPU -> NpuRuntime.backend(context)
+        Accelerator.TPU -> NpuRuntime.backend(context)
       }
     Log.d(TAG, "Preferred backend: $preferredBackend")
 

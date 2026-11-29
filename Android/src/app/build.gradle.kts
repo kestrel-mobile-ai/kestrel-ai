@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import javax.inject.Inject
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -98,6 +99,60 @@ android {
   // Bundle Kestrel's model list (single source of truth in the repo) as an app asset,
   // used as an offline fallback on first launch.
   sourceSets { getByName("main") { assets.srcDir("../../../model_allowlists/kestrel") } }
+}
+
+
+// --- Alternative Google Tensor NPU runtimes (experimental) -----------------------------------
+// The default runtime (see libs.litert.npu.google.tensor) ships in jniLibs. These extra versions
+// are bundled as assets and selected at runtime in Settings > TPU runtime, to find which one can
+// run a given precompiled Tensor model.
+val alternativeNpuRuntimeVersions = listOf("2.3.0", "2.3.2")
+
+abstract class ExtractNpuRuntimes
+@Inject
+constructor(private val fs: FileSystemOperations, private val archives: ArchiveOperations) :
+  DefaultTask() {
+  @get:InputFiles abstract val aars: ConfigurableFileCollection
+  @get:OutputDirectory abstract val outputDir: DirectoryProperty
+
+  @TaskAction
+  fun extract() {
+    val out = outputDir.get().asFile
+    out.deleteRecursively()
+    val prefix = "litert-npu-runtime-google-tensor-"
+    aars.files.forEach { aar ->
+      val version = aar.name.removePrefix(prefix).removeSuffix(".aar")
+      fs.copy {
+        from(archives.zipTree(aar)) { include("jni/arm64-v8a/*.so") }
+        into(File(out, "npu_runtimes/$version"))
+        eachFile { path = name }
+        includeEmptyDirs = false
+      }
+    }
+  }
+}
+
+val extractNpuRuntimes =
+  tasks.register<ExtractNpuRuntimes>("extractNpuRuntimes") {
+    alternativeNpuRuntimeVersions.forEach { version ->
+      aars.from(
+        configurations.detachedConfiguration(
+          dependencies.create(
+            "com.google.ai.edge.litert:litert-npu-runtime-google-tensor:$version@aar"
+          )
+        )
+      )
+    }
+    outputDir.set(layout.buildDirectory.dir("generated/npuRuntimeAssets"))
+  }
+
+androidComponents {
+  onVariants { variant ->
+    variant.sources.assets?.addGeneratedSourceDirectory(
+      extractNpuRuntimes,
+      ExtractNpuRuntimes::outputDir,
+    )
+  }
 }
 
 kotlin {

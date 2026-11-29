@@ -16,6 +16,7 @@
 
 package com.google.ai.edge.gallery.ui.home
 
+import com.google.ai.edge.gallery.common.NpuRuntime
 import com.google.android.gms.oss.licenses.OssLicensesMenuActivity
 import android.app.UiModeManager
 import android.content.Context
@@ -387,6 +388,43 @@ fun SettingsDialog(
                   }
                 }
               }
+            }
+          }
+
+          // TPU runtime (experimental): which Google Tensor NPU dispatch runtime to load.
+          Column(modifier = Modifier.fillMaxWidth()) {
+            var selectedNpuRuntime by remember {
+              mutableStateOf(NpuRuntime.selectedVersion(context))
+            }
+            Text(
+              "TPU runtime (experimental)",
+              style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+            )
+            Text(
+              "If TPU models fail to load, try another version. The app restarts to apply it.",
+              style = MaterialTheme.typography.bodySmall,
+            )
+            for (version in NpuRuntime.versions) {
+              Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier =
+                  Modifier.fillMaxWidth().selectable(
+                    selected = selectedNpuRuntime == version,
+                    onClick = {
+                      selectedNpuRuntime = version
+                      NpuRuntime.setSelectedVersion(context, version)
+                    },
+                  ),
+              ) {
+                RadioButton(selected = selectedNpuRuntime == version, onClick = null)
+                Text(
+                  if (version == NpuRuntime.DEFAULT_VERSION) "$version (default)" else version,
+                  modifier = Modifier.padding(start = 8.dp),
+                )
+              }
+            }
+            if (selectedNpuRuntime != NpuRuntime.activeVersion(context)) {
+              Button(onClick = { NpuRuntime.restartApp(context) }) { Text("Restart app to apply") }
             }
           }
 

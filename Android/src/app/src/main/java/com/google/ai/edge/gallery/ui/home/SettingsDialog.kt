@@ -16,6 +16,7 @@
 
 package com.google.ai.edge.gallery.ui.home
 
+import com.google.ai.edge.gallery.common.CrashReporter
 import com.google.ai.edge.gallery.common.NpuRuntime
 import com.google.android.gms.oss.licenses.OssLicensesMenuActivity
 import android.app.UiModeManager
@@ -425,6 +426,57 @@ fun SettingsDialog(
             }
             if (selectedNpuRuntime != NpuRuntime.activeVersion(context)) {
               Button(onClick = { NpuRuntime.restartApp(context) }) { Text("Restart app to apply") }
+            }
+
+            // TPU backend: generic LiteRT NPU path or LiteRT-LM's Google Tensor backend.
+            var backendMode by remember { mutableStateOf(NpuRuntime.backendMode(context)) }
+            Text(
+              "TPU backend",
+              style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+              modifier = Modifier.padding(top = 8.dp),
+            )
+            for ((mode, label) in
+              listOf(
+                NpuRuntime.BACKEND_NPU to "Standard NPU (default)",
+                NpuRuntime.BACKEND_GOOGLE_TENSOR to "Google Tensor (experimental)",
+              )) {
+              Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier =
+                  Modifier.fillMaxWidth().selectable(
+                    selected = backendMode == mode,
+                    onClick = {
+                      backendMode = mode
+                      NpuRuntime.setBackendMode(context, mode)
+                    },
+                  ),
+              ) {
+                RadioButton(selected = backendMode == mode, onClick = null)
+                Text(label, modifier = Modifier.padding(start = 8.dp))
+              }
+            }
+            Text(
+              "Applies the next time a TPU model loads.",
+              style = MaterialTheme.typography.bodySmall,
+            )
+
+            // Diagnostics.
+            var verboseLogs by remember { mutableStateOf(NpuRuntime.verboseLogs(context)) }
+            Row(
+              verticalAlignment = Alignment.CenterVertically,
+              modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            ) {
+              Text("Detailed engine logs", modifier = Modifier.weight(1f))
+              Switch(
+                checked = verboseLogs,
+                onCheckedChange = {
+                  verboseLogs = it
+                  NpuRuntime.setVerboseLogs(context, it)
+                },
+              )
+            }
+            OutlinedButton(onClick = { CrashReporter.copyDiagnosticReport(context) }) {
+              Text("Copy diagnostic log")
             }
           }
 

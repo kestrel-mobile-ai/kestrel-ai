@@ -216,7 +216,7 @@ open class BenchmarkViewModel(
             appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), build ${Build.ID}")
             appendLine("Model: ${model.name} (${model.getPath(context = appContext).substringAfterLast('/')})")
             appendLine("Accelerator: $accelerator, prefill $prefillTokens, decode $decodeTokens")
-            appendLine("TPU runtime: ${NpuRuntime.activeVersion(appContext)}")
+            appendLine("TPU: ${NpuRuntime.describe(appContext)}")
             appendLine()
             appendLine("--- Error ---")
             appendLine(Log.getStackTraceString(e).lineSequence().take(15).joinToString("\n"))

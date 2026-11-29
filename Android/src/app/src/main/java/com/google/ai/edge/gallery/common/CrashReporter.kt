@@ -144,6 +144,32 @@ object CrashReporter {
     return report.take(MAX_REPORT_CHARS)
   }
 
+  /** A diagnostic report that can be copied at any time, e.g. after a hang. */
+  fun buildDiagnosticReport(context: Context): String =
+    buildString {
+        appendLine("Kestrel AI diagnostic log")
+        appendLine("App: ${BuildConfig.APPLICATION_ID} ${BuildConfig.VERSION_NAME}")
+        appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+          appendLine("SoC: ${Build.SOC_MANUFACTURER} ${Build.SOC_MODEL}")
+        }
+        appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), build ${Build.ID}")
+        appendLine("TPU: ${NpuRuntime.describe(context)}")
+        appendLine()
+        appendLine("--- Relevant app log (engine, TPU/NPU, warnings and errors) ---")
+        appendLine(readOwnLog())
+      }
+      .take(MAX_REPORT_CHARS)
+
+  /** Copies [buildDiagnosticReport] to the clipboard. */
+  fun copyDiagnosticReport(context: Context) {
+    val clipboard = context.getSystemService(ClipboardManager::class.java)
+    clipboard?.setPrimaryClip(
+      ClipData.newPlainText("Kestrel AI diagnostic log", buildDiagnosticReport(context))
+    )
+    Toast.makeText(context, "Diagnostic log copied", Toast.LENGTH_SHORT).show()
+  }
+
   /** Apps can read log lines written by their own UID, including from the previous process. */
   fun readOwnLog(): String {
     return try {

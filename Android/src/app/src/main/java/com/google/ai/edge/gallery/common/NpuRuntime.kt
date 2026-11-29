@@ -20,6 +20,8 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.google.ai.edge.litertlm.Backend
+import com.google.ai.edge.litertlm.Engine
+import com.google.ai.edge.litertlm.LogSeverity
 import java.io.File
 import kotlin.system.exitProcess
 
@@ -37,6 +39,13 @@ object NpuRuntime {
   private const val TAG = "KestrelNpuRuntime"
   private const val PREFS = "kestrel_npu_runtime"
   private const val KEY_SELECTED = "selected"
+  private const val KEY_BACKEND = "backend"
+  private const val KEY_VERBOSE_LOGS = "verbose_logs"
+
+  /** Generic LiteRT NPU path, loading libLiteRtDispatch_GoogleTensor.so. */
+  const val BACKEND_NPU = "npu"
+  /** LiteRT-LM's dedicated Google Tensor backend ("GOOGLE_TENSOR_ARTISAN"); experimental. */
+  const val BACKEND_GOOGLE_TENSOR = "google_tensor"
   private const val ASSET_DIR = "npu_runtimes"
 
   /** Version of the runtime in jniLibs; keep in sync with litertNpuGoogleTensor. */
@@ -70,8 +79,52 @@ object NpuRuntime {
   fun needsRestart(context: Context): Boolean =
     activeVersion?.let { it != selectedVersion(context) } ?: false
 
-  /** An NPU backend that loads the selected dispatch runtime. */
-  fun backend(context: Context): Backend = Backend.NPU(nativeLibraryDir = libraryDir(context))
+  fun backendMode(context: Context): String =
+    context
+      .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+      .getString(KEY_BACKEND, BACKEND_NPU)
+      ?.takeIf { it == BACKEND_NPU || it == BACKEND_GOOGLE_TENSOR } ?: BACKEND_NPU
+
+  fun setBackendMode(context: Context, mode: String) {
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_BACKEND, mode).apply()
+  }
+
+  fun verboseLogs(context: Context): Boolean =
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_VERBOSE_LOGS, false)
+
+  /** Sets the engine's native log level: VERBOSE when detailed logs are on, otherwise INFO. */
+  fun setVerboseLogs(context: Context, enabled: Boolean) {
+    context
+      .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+      .edit()
+      .putBoolean(KEY_VERBOSE_LOGS, enabled)
+      .apply()
+    applyLogLevel(context)
+  }
+
+  fun applyLogLevel(context: Context) {
+    try {
+      Engine.setNativeMinLogSeverity(
+        if (verboseLogs(context)) LogSeverity.VERBOSE else LogSeverity.INFO
+      )
+    } catch (t: Throwable) {
+      Log.w(TAG, "Could not set LiteRT-LM log level", t)
+    }
+  }
+
+  /** The TPU backend chosen in Settings, using the selected dispatch runtime for the NPU path. */
+  fun backend(context: Context): Backend =
+    if (backendMode(context) == BACKEND_GOOGLE_TENSOR) {
+      Log.i(TAG, "Using LiteRT-LM Google Tensor backend")
+      Backend.GOOGLE_TENSOR()
+    } else {
+      Backend.NPU(nativeLibraryDir = libraryDir(context))
+    }
+
+  /** One-line summary for reports. */
+  fun describe(context: Context): String =
+    "backend=${backendMode(context)}, runtime=${activeVersion(context)}, " +
+      "verboseLogs=${verboseLogs(context)}"
 
   /** Directory containing libLiteRtDispatch_GoogleTensor.so for the active version. */
   fun libraryDir(context: Context): String {

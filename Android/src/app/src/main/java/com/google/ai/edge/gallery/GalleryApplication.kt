@@ -16,6 +16,7 @@
 
 package com.google.ai.edge.gallery
 
+import com.google.ai.edge.gallery.common.NpuRuntime
 import com.google.ai.edge.gallery.common.CrashReporter
 import android.app.Application
 import android.os.Process
@@ -43,6 +44,7 @@ class GalleryApplication : Application() {
     }
     super.onCreate()
     CrashReporter.install(this)
+    NpuRuntime.applyLogLevel(this)
     registerComponentCallbacks(ttsMemoryTrimCallbacks)
     // Initialize the notification schedule manager to load the scheduled notifications from the
     // disk.

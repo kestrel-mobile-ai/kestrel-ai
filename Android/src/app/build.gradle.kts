@@ -86,7 +86,14 @@ android {
     compose = true
     buildConfig = true
   }
-  packaging { jniLibs { pickFirsts.add("**/liblitertlm_jni.so") } }
+  packaging {
+    jniLibs {
+      pickFirsts.add("**/liblitertlm_jni.so")
+      // LiteRT finds the NPU dispatch library by listing nativeLibraryDir, so native libs must be
+      // extracted to disk rather than loaded from inside the APK.
+      useLegacyPackaging = true
+    }
+  }
 
   // Bundle Kestrel's model list (single source of truth in the repo) as an app asset,
   // used as an offline fallback on first launch.
@@ -120,6 +127,8 @@ dependencies {
   implementation(libs.androidx.security.crypto)
   implementation(libs.androidx.webkit)
   implementation(libs.litertlm)
+  // Google Tensor (Pixel) TPU runtime: libLiteRtDispatch_GoogleTensor.so + vendor lib declarations.
+  implementation(libs.litert.npu.google.tensor)
   implementation(libs.commonmark)
   implementation(libs.richtext)
   implementation(libs.camerax.core)

@@ -16,6 +16,7 @@
 
 package com.google.ai.edge.gallery
 
+import com.google.ai.edge.gallery.common.CrashReporter
 import android.animation.ObjectAnimator
 import android.content.Intent
 import android.os.Build
@@ -84,6 +85,7 @@ class MainActivity : ComponentActivity(), VirtualDevicePermissionsHost {
     // This prevents Jetpack Compose from automatically restoring the previous screen
     // and forces the app to start cleanly on the Home Screen after an OS kill.
     super.onCreate(null)
+    CrashReporter.showPendingReportIfAny(this)
 
     // Debug: Dump all intent extras to see what FCM unloads
     intent.extras?.let { extras ->

@@ -14,13 +14,10 @@
  * limitations under the License.
  */
 
-import javax.inject.Inject
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
   alias(libs.plugins.android.application)
-  // Note: set apply to true to enable google-services (requires google-services.json).
-  alias(libs.plugins.google.services) apply false
   alias(libs.plugins.kotlin.compose)
   alias(libs.plugins.kotlin.serialization)
   alias(libs.plugins.protobuf)
@@ -37,7 +34,8 @@ android {
     applicationId = "io.github.kestrelmobileai.kestrel"
     minSdk = 31
     targetSdk = 37
-    versionCode = 53
+    // CI can override for Play uploads, which need a higher code each time.
+    versionCode = (project.findProperty("kestrelVersionCode") as String?)?.toInt() ?: 54
     versionName = "0.1.0"
 
     // Hugging Face sign-in redirect scheme; must match ProjectConfig.redirectUri
@@ -63,6 +61,17 @@ android {
       keyAlias = "kestrel-dev"
       keyPassword = "kestrel-dev"
     }
+    // Play Store upload key. Never committed: provided by CI secrets or a local
+    // keystore.properties-style environment. Without it, release builds are unsigned.
+    val uploadStore = System.getenv("KESTREL_UPLOAD_STORE_FILE")
+    if (!uploadStore.isNullOrBlank()) {
+      create("upload") {
+        storeFile = file(uploadStore)
+        storePassword = System.getenv("KESTREL_UPLOAD_STORE_PASSWORD")
+        keyAlias = System.getenv("KESTREL_UPLOAD_KEY_ALIAS")
+        keyPassword = System.getenv("KESTREL_UPLOAD_KEY_PASSWORD")
+      }
+    }
   }
 
   buildTypes {
@@ -76,7 +85,8 @@ android {
     release {
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      signingConfig = signingConfigs.getByName("debug")
+      // Signed with the private upload key when configured; never with the public dev key.
+      signingConfig = signingConfigs.findByName("upload")
     }
   }
   compileOptions {
@@ -99,60 +109,6 @@ android {
   // Bundle Kestrel's model list (single source of truth in the repo) as an app asset,
   // used as an offline fallback on first launch.
   sourceSets { getByName("main") { assets.srcDir("../../../model_allowlists/kestrel") } }
-}
-
-
-// --- Alternative Google Tensor NPU runtimes (experimental) -----------------------------------
-// The default runtime (see libs.litert.npu.google.tensor) ships in jniLibs. These extra versions
-// are bundled as assets and selected at runtime in Settings > TPU runtime, to find which one can
-// run a given precompiled Tensor model.
-val alternativeNpuRuntimeVersions = listOf("2.3.0", "2.3.2")
-
-abstract class ExtractNpuRuntimes
-@Inject
-constructor(private val fs: FileSystemOperations, private val archives: ArchiveOperations) :
-  DefaultTask() {
-  @get:InputFiles abstract val aars: ConfigurableFileCollection
-  @get:OutputDirectory abstract val outputDir: DirectoryProperty
-
-  @TaskAction
-  fun extract() {
-    val out = outputDir.get().asFile
-    out.deleteRecursively()
-    val prefix = "litert-npu-runtime-google-tensor-"
-    aars.files.forEach { aar ->
-      val version = aar.name.removePrefix(prefix).removeSuffix(".aar")
-      fs.copy {
-        from(archives.zipTree(aar)) { include("jni/arm64-v8a/*.so") }
-        into(File(out, "npu_runtimes/$version"))
-        eachFile { path = name }
-        includeEmptyDirs = false
-      }
-    }
-  }
-}
-
-val extractNpuRuntimes =
-  tasks.register<ExtractNpuRuntimes>("extractNpuRuntimes") {
-    alternativeNpuRuntimeVersions.forEach { version ->
-      aars.from(
-        configurations.detachedConfiguration(
-          dependencies.create(
-            "com.google.ai.edge.litert:litert-npu-runtime-google-tensor:$version@aar"
-          )
-        )
-      )
-    }
-    outputDir.set(layout.buildDirectory.dir("generated/npuRuntimeAssets"))
-  }
-
-androidComponents {
-  onVariants { variant ->
-    variant.sources.assets?.addGeneratedSourceDirectory(
-      extractNpuRuntimes,
-      ExtractNpuRuntimes::outputDir,
-    )
-  }
 }
 
 kotlin {
@@ -181,6 +137,8 @@ dependencies {
   implementation(libs.androidx.lifecycle.process)
   implementation(libs.androidx.security.crypto)
   implementation(libs.androidx.webkit)
+  // Previously pulled in transitively by Firebase; used by Skills folder import.
+  implementation("androidx.documentfile:documentfile:1.1.0")
   implementation(libs.litertlm)
   // Google Tensor (Pixel) TPU runtime: libLiteRtDispatch_GoogleTensor.so + vendor lib declarations.
   implementation(libs.litert.npu.google.tensor)
@@ -197,9 +155,6 @@ dependencies {
   implementation(libs.hilt.android)
   implementation(libs.hilt.navigation.compose)
   implementation(libs.play.services.oss.licenses)
-  implementation(platform(libs.firebase.bom))
-  implementation(libs.firebase.analytics)
-  implementation(libs.firebase.messaging)
   implementation(libs.androidx.exifinterface)
   implementation(libs.moshi.kotlin)
   ksp(libs.hilt.android.compiler)

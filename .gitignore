@@ -1,1 +1,6 @@
 .DS_Store
+
+# Signing keys must never be committed (the public dev key is force-added on purpose).
+*.jks
+*.keystore
+keystore.properties

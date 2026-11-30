@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Navy behind the launcher icon (matches the artwork's gradient). -->
+  <color name="kestrel_icon_background">#0B1F3F</color>
+</resources>

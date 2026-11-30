@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/branding/readme-banner.png" alt="Kestrel AI: private AI that runs on your phone" width="800"></p>
+
 # Kestrel AI
 
 Private, on-device AI for Android, tuned for Google Pixel phones and their Tensor TPU.

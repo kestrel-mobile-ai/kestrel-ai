@@ -16,6 +16,8 @@
 
 package com.google.ai.edge.gallery.ui.home
 
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.TextButton
 import com.google.ai.edge.gallery.common.CrashReporter
 import com.google.ai.edge.gallery.common.NpuRuntime
@@ -257,33 +259,7 @@ fun SettingsDialog(
             }
           }
 
-            Row(
-              modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-              Column(
-                modifier = Modifier.weight(1f).padding(end = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-              ) {
-                Text(
-                  stringResource(R.string.settings_dialog_firebase_analytics_title),
-                  style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
-                )
-                Text(
-                  stringResource(R.string.settings_dialog_firebase_analytics_description),
-                  style = MaterialTheme.typography.bodySmall,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-              }
-              Switch(
-                checked = selectedFirebaseAnalytics,
-                onCheckedChange = { checked ->
-                  selectedFirebaseAnalytics = checked
-                  modelManagerViewModel.saveFirebaseAnalytics(checked)
-                },
-              )
-            }
+          // Kestrel AI collects no analytics, so upstream's analytics toggle is removed.
 
           // HF Token management.
           Column(
@@ -393,42 +369,24 @@ fun SettingsDialog(
             }
           }
 
-          // TPU runtime (experimental): which Google Tensor NPU dispatch runtime to load.
+          // Advanced (TPU): backend, engine flags and diagnostics, collapsed by default.
           Column(modifier = Modifier.fillMaxWidth()) {
-            var selectedNpuRuntime by remember {
-              mutableStateOf(NpuRuntime.selectedVersion(context))
+            var showAdvanced by remember { mutableStateOf(false) }
+            Row(
+              verticalAlignment = Alignment.CenterVertically,
+              modifier = Modifier.fillMaxWidth().clickable { showAdvanced = !showAdvanced },
+            ) {
+              Text(
+                "Advanced (TPU and diagnostics)",
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+                modifier = Modifier.weight(1f),
+              )
+              Icon(
+                if (showAdvanced) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                contentDescription = null,
+              )
             }
-            Text(
-              "TPU runtime (experimental)",
-              style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
-            )
-            Text(
-              "If TPU models fail to load, try another version. The app restarts to apply it.",
-              style = MaterialTheme.typography.bodySmall,
-            )
-            for (version in NpuRuntime.versions) {
-              Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier =
-                  Modifier.fillMaxWidth().selectable(
-                    selected = selectedNpuRuntime == version,
-                    onClick = {
-                      selectedNpuRuntime = version
-                      NpuRuntime.setSelectedVersion(context, version)
-                    },
-                  ),
-              ) {
-                RadioButton(selected = selectedNpuRuntime == version, onClick = null)
-                Text(
-                  if (version == NpuRuntime.DEFAULT_VERSION) "$version (default)" else version,
-                  modifier = Modifier.padding(start = 8.dp),
-                )
-              }
-            }
-            if (selectedNpuRuntime != NpuRuntime.activeVersion(context)) {
-              Button(onClick = { NpuRuntime.restartApp(context) }) { Text("Restart app to apply") }
-            }
-
+            if (showAdvanced) {
             // TPU backend: generic LiteRT NPU path or LiteRT-LM's Google Tensor backend.
             var backendMode by remember { mutableStateOf(NpuRuntime.backendMode(context)) }
             Text(
@@ -517,6 +475,7 @@ fun SettingsDialog(
                   )
                 }
               }
+            }
             }
           }
 

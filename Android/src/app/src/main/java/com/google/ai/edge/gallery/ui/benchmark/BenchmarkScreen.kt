@@ -356,8 +356,8 @@ fun BenchmarkScreen(
       title = { Text("Benchmark failed") },
       text = {
         Text(
-          "$firstError\n\nTPU runtime: ${NpuRuntime.activeVersion(context)}. You can try another " +
-            "TPU runtime in Settings. Copy the details to report the problem."
+          "$firstError\n\nCopy the details to report the problem. TPU options are under " +
+            "Settings > Advanced."
         )
       },
       onDismissRequest = { viewModel.clearErrorReport() },

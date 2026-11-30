@@ -16,6 +16,9 @@
 
 package com.google.ai.edge.gallery.ui.common
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.google.ai.edge.gallery.ui.theme.kestrelOnPrimaryContainer
+import com.google.ai.edge.gallery.ui.theme.kestrelPrimaryContainer
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -306,10 +309,10 @@ fun DownloadAndTryButton(
                 (!downloadSucceeded || !canShowTryIt) &&
                   model.downloadInfo.localRelativeDirPathOverride.isEmpty() ->
                   downloadButtonBackgroundColor
-                task != null -> getTaskBgGradientColors(task = task)[1]
-                else -> MaterialTheme.colorScheme.primary
+                else -> MaterialTheme.kestrelPrimaryContainer
               }
           ),
+        shape = RoundedCornerShape(12.dp),
         contentPadding = PaddingValues(horizontal = 12.dp),
         onClick = {
           if (!buttonEnabled) {
@@ -325,8 +328,7 @@ fun DownloadAndTryButton(
               MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
             !downloadSucceeded && model.downloadInfo.localRelativeDirPathOverride.isEmpty() ->
               MaterialTheme.colorScheme.onSurface
-            task != null -> Color.White
-            else -> MaterialTheme.colorScheme.onPrimary
+            else -> MaterialTheme.kestrelOnPrimaryContainer
           }
         Row(
           verticalAlignment = Alignment.CenterVertically,
@@ -405,9 +407,7 @@ fun DownloadAndTryButton(
           modifier = textSemanticsModifier,
         )
         if (!compact) {
-          val color =
-            if (task != null) getTaskBgGradientColors(task = task)[1]
-            else MaterialTheme.colorScheme.primary
+          val color = MaterialTheme.colorScheme.primary
           if (!model.downloadsViaRepository && downloadProgress <= 0f) {
             LinearProgressIndicator(
               modifier =

@@ -344,15 +344,6 @@ fun TaskHeader(
       ) {
         RevealingText(
           text = task.label,
-          style =
-            headlineLargeMedium.copy(
-              brush = Brush.linearGradient(getTaskBgGradientColors(task = task))
-            ),
-          textAlign = TextAlign.Center,
-          animationProgress = animation.taskIconProgress,
-        )
-        RevealingText(
-          text = task.label,
           style = headlineLargeMedium,
           textAlign = TextAlign.Center,
           animationProgress = animation.taskLabelProgress,
@@ -393,36 +384,7 @@ fun TaskHeader(
           },
       )
 
-      // Urls.
-      if (task.docUrl.isNotEmpty() || task.sourceCodeUrl.isNotEmpty()) {
-        Box(
-          modifier =
-            Modifier.padding(vertical = 8.dp).graphicsLayer {
-              alpha = animation.descriptionProgress
-              translationY = (CONTENT_ANIMATION_OFFSET * (1 - animation.descriptionProgress)).toPx()
-            }
-        ) {
-          Column(
-            horizontalAlignment = Alignment.Start,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-          ) {
-            if (task.docUrl.isNotEmpty()) {
-              ClickableLink(
-                url = task.docUrl,
-                linkText = stringResource(R.string.api_doc),
-                icon = Icons.Outlined.Description,
-              )
-            }
-            if (task.sourceCodeUrl.isNotEmpty()) {
-              ClickableLink(
-                url = task.sourceCodeUrl,
-                linkText = stringResource(R.string.example_code),
-                icon = Icons.Outlined.Code,
-              )
-            }
-          }
-        }
-      }
+      // Kestrel AI: upstream API doc / example code links (Google pages) are not shown.
 
       // Models available.
       val resources = LocalContext.current.resources

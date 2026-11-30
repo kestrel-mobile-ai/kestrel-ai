@@ -117,6 +117,10 @@ private val MEDIA =
     ),
   )
 
+/** Kestrel's line icon for a task, shared by the home list and [TaskIcon]; null if none. */
+fun kestrelTaskIcon(taskId: String): ImageVector? =
+  (CREATE + AUTOMATE + MEDIA).firstOrNull { it.taskId == taskId }?.icon
+
 /** Task ids that never appear on the home screen (internal or test tasks). */
 private val HIDDEN_TASK_IDS = setOf(BuiltInTaskId.LLM_TEST)
 

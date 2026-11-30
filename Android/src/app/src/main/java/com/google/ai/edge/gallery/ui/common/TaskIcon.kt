@@ -16,6 +16,12 @@
 
 package com.google.ai.edge.gallery.ui.common
 
+import com.google.ai.edge.gallery.ui.home.kestrelTaskIcon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
@@ -59,6 +65,10 @@ private val SHAPES: List<Int> =
  * Composable that displays an icon representing a task. It consists of a background image and a
  * foreground icon, both centered within a square box.
  */
+/**
+ * Kestrel task icon: a blue line icon in an outlined rounded square (replaces upstream's coloured
+ * blob shapes). [animationProgress] fades and scales it in.
+ */
 @Composable
 fun TaskIcon(
   task: Task,
@@ -66,48 +76,31 @@ fun TaskIcon(
   width: Dp = 56.dp,
   animationProgress: Float = 1f,
 ) {
-  val revealingBrush =
-    linearGradient(
-      colorStops =
-        arrayOf(
-          (1f + 0.2f) * (1 - animationProgress) - 0.2f to Color.Red,
-          (1f + 0.2f) * (1 - animationProgress) to Color.Transparent,
-        )
-    )
-  Box(modifier = modifier.width(width).aspectRatio(1f), contentAlignment = Alignment.Center) {
-    val brush = linearGradient(colors = getTaskBgGradientColors(task = task))
-    Image(
-      painter = getTaskIconBgShape(task = task),
-      contentDescription = null,
-      modifier =
-        Modifier.fillMaxSize()
-          .graphicsLayer(
-            // This is important to make blending mode work.
-            alpha = 0.99f,
-            compositingStrategy = CompositingStrategy.Offscreen,
-            translationX = 80 * (1 - animationProgress),
-            rotationZ = -180 * (1 - animationProgress),
-          )
-          .drawWithContent {
-            drawContent()
-            drawRect(brush = brush, blendMode = BlendMode.SrcIn)
-            drawRect(brush = revealingBrush, blendMode = BlendMode.DstOut)
-          },
-      contentScale = ContentScale.FillHeight,
-    )
-    var iconAnimationProgress = 0f
-    if (animationProgress >= 0.8) {
-      iconAnimationProgress = (animationProgress - 0.8f) / 0.2f
-    }
-    val iconVector = task.icon ?: task.iconVectorResourceId?.let { ImageVector.vectorResource(it) }
+  val shape = RoundedCornerShape(width * 0.28f)
+  Box(
+    modifier =
+      modifier
+        .width(width)
+        .aspectRatio(1f)
+        .graphicsLayer {
+          alpha = animationProgress
+          scaleX = 0.85f + 0.15f * animationProgress
+          scaleY = 0.85f + 0.15f * animationProgress
+        }
+        .clip(shape)
+        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape),
+    contentAlignment = Alignment.Center,
+  ) {
+    val iconVector =
+      kestrelTaskIcon(task.id)
+        ?: task.icon
+        ?: task.iconVectorResourceId?.let { ImageVector.vectorResource(it) }
     if (iconVector != null) {
       Icon(
         iconVector,
-        tint = Color.White,
-        modifier =
-          Modifier.size(width * 0.55f)
-            .graphicsLayer { alpha = iconAnimationProgress }
-            .scale(iconAnimationProgress),
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(width * 0.5f),
         contentDescription = null,
       )
     }

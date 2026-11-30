@@ -16,6 +16,7 @@
 
 package com.google.ai.edge.gallery.ui.common.modelitem
 
+import com.google.ai.edge.gallery.ui.home.TpuBadge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
@@ -136,24 +137,20 @@ fun ModelItem(
   var isExpanded by remember(model.name, expanded) { mutableStateOf(expanded ?: isBestOverall) }
 
   val isDownloadFailed = downloadStatus?.status == ModelDownloadStatusType.FAILED
-  val cardShape = RoundedCornerShape(size = 12.dp)
+  val cardShape = RoundedCornerShape(size = 20.dp)
   val isCardHighlighted = highlightedModelName == model.name && modelVariants.isEmpty()
 
   var boxModifier =
     modifier
       .fillMaxWidth()
       .clip(cardShape)
-      .background(color = MaterialTheme.customColors.taskCardBgColor)
-      .then(
-        if (isCardHighlighted) {
-          Modifier.border(
-            width = 2.dp,
-            color = MaterialTheme.colorScheme.primary,
-            shape = cardShape,
-          )
-        } else {
-          Modifier
-        }
+      .background(color = MaterialTheme.colorScheme.surfaceContainerLow)
+      .border(
+        width = if (isCardHighlighted) 2.dp else 1.dp,
+        color =
+          if (isCardHighlighted) MaterialTheme.colorScheme.primary
+          else MaterialTheme.colorScheme.outlineVariant,
+        shape = cardShape,
       )
   val expandedStateDesc =
     stringResource(if (isExpanded) R.string.cd_expanded else R.string.cd_collapsed)
@@ -386,7 +383,7 @@ fun ModelItem(
                     )
                   }
 
-                  val variantShape = RoundedCornerShape(12.dp)
+                  val variantShape = RoundedCornerShape(14.dp)
                   val isVariantHighlighted = highlightedModelName == variantModel.name
                   val containerModifier =
                     Modifier.fillMaxWidth()
@@ -398,17 +395,17 @@ fun ModelItem(
                         animatedVisibilityScope = this,
                       )
                       .clip(variantShape)
-                      .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                      .then(
-                        if (isVariantHighlighted) {
-                          Modifier.border(
-                            width = 2.dp,
-                            color = MaterialTheme.colorScheme.primary,
-                            shape = variantShape,
-                          )
-                        } else {
-                          Modifier
-                        }
+                      .background(MaterialTheme.colorScheme.background)
+                      .border(
+                        width = if (isVariantHighlighted) 2.dp else 1.dp,
+                        // Gold marks the TPU build, as everywhere in Kestrel.
+                        color =
+                          when {
+                            isVariantHighlighted -> MaterialTheme.colorScheme.primary
+                            variantModel.supportsNpu -> MaterialTheme.colorScheme.tertiary
+                            else -> MaterialTheme.colorScheme.outlineVariant
+                          },
+                        shape = variantShape,
                       )
                       .padding(vertical = 12.dp, horizontal = 16.dp)
 
@@ -495,13 +492,18 @@ fun ModelVariantHeader(
   ) {
     Column(modifier = labelModifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
       // Name.
-      Text(
-        text = variantModel.hierarchy.variantLabel ?: variantModel.name,
-        style = bodyMediumMedium,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 14.sp, stepSize = 1.sp),
-      )
+      if (variantModel.supportsNpu) {
+        TpuBadge(text = variantModel.hierarchy.variantLabel ?: variantModel.name)
+      } else {
+        Text(
+          text = variantModel.hierarchy.variantLabel ?: variantModel.name,
+          style = bodyMediumMedium,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+          autoSize =
+            TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 14.sp, stepSize = 1.sp),
+        )
+      }
       // Status.
       ModelStatusDetails(
         model = variantModel,

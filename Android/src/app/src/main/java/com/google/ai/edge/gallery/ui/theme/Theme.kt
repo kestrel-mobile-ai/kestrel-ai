@@ -16,6 +16,7 @@
 
 package com.google.ai.edge.gallery.ui.theme
 
+import androidx.compose.ui.graphics.luminance
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -372,3 +373,13 @@ fun GalleryTheme(content: @Composable () -> Unit) {
     }
   }
 }
+
+/** Kestrel primary action fill: electric blue in both themes (see the style guide). */
+val MaterialTheme.kestrelPrimaryContainer: Color
+  @Composable @ReadOnlyComposable
+  get() = if (colorScheme.background.luminance() < 0.5f) colorScheme.primaryContainer else colorScheme.primary
+
+/** Content colour on [kestrelPrimaryContainer]. */
+val MaterialTheme.kestrelOnPrimaryContainer: Color
+  @Composable @ReadOnlyComposable
+  get() = if (colorScheme.background.luminance() < 0.5f) colorScheme.onPrimaryContainer else colorScheme.onPrimary

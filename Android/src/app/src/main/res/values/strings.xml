@@ -78,7 +78,7 @@
   <string name="benchmark_results" translatable="true" description="Title of the screen that displays benchmark results. [CHAR_LIMIT=29]">Benchmark results</string>
   <string name="benchmark_no_results" translatable="true" description="Message shown when there are no benchmark results to display. [CHAR_LIMIT=34]">No benchmark results</string>
   <string name="benchmark_tokens_limit_message" translatable="true" description="Warning message explaining token limits for LLM benchmarking. [CHAR_LIMIT=200]">Ensure that the sum of prefill and decode tokens remains under the model\'s maximum token limit (%1$d vs %2$d)</string>
-  <string name="best_overall" translatable="true" description="Badge label indicating a model is the best overall choice. [CHAR_LIMIT=20]">Best overall</string>
+  <string name="best_overall" translatable="true" description="Badge label indicating a model is the best overall choice. [CHAR_LIMIT=20]">Recommended</string>
   <string name="model_list_experimental_label" translatable="true" description="Label indicating a model is experimental. [CHAR_LIMIT=20]">EXPERIMENTAL</string>
   <string name="cancel" translatable="true" description="Common button label to cancel the current action or close a dialog. [CHAR_LIMIT=9]">Cancel</string>
   <string name="category_unlabeled" translatable="true" description="Category label for models that do not have a specific category. [CHAR_LIMIT=18]">Unlabeled</string>
@@ -1761,7 +1761,7 @@
   <string name="context_compressed_success" translatable="true" description="This string appears within the chat banner as a confirmation message indicating that conversation context compression completed successfully. [CHAR_LIMIT=70]">Context compressed! You may continue chatting.</string>
   <string name="token_limit_default_behavior_checkbox" translatable="true" description="This string appears within the token limit banner as a checkbox label, allowing the user to remember this compression behavior for future sessions. [CHAR_LIMIT=100]">Compress my conversation by default the next time I run out of context</string>
   <string name="context_compaction_failed_message" translatable="true" description="This string appears in an error dialog when compressing the conversation context fails. [CHAR_LIMIT=120]">Failed to compress conversation context. Please try again.</string>
-  <string name="model_manager_models_count_title" translatable="true" description="Title in the Global Model Manager top app bar showing the total number of models. [CHAR_LIMIT=30]">Models (%1$d)</string>
+  <string name="model_manager_models_count_title" translatable="true" description="Title in the Global Model Manager top app bar showing the total number of models. [CHAR_LIMIT=30]">Models</string>
 
   <!-- Text-to-Speech (TTS) & Supplementary Models -->
   <string name="tts_prev_sentence" translatable="true" description="Button or action label to navigate to the previous sentence in text-to-speech playback. [CHAR_LIMIT=30]">Previous sentence</string>
@@ -1797,8 +1797,8 @@
   <string name="asr_config_live_transcription_description" translatable="true" description="Description for the Show live transcription toggle in the Audio settings tab. [CHAR_LIMIT=95]">See your words as you speak. When off, text appears after you pause.</string>
   <string name="tts_default_voice_for_language" translatable="true" description="Label for the default voice option in the TTS voice dropdown for the selected language, where %1$s is the localized language name (for example, 'English (US)'). [CHAR_LIMIT=35]">Default (%1$s)</string>
   <string name="asr_android_speech_builtin_name" translatable="true" description="Name of the built-in Android system speech recognition engine. [CHAR_LIMIT=60]">Android Speech Recognition (Built-in)</string>
-  <string name="supplementary_models_tab_title" translatable="true" description="Tab label in the Model Manager for supplementary models (such as TTS models), with a placeholder for the number of models. [CHAR_LIMIT=35]">Supplementary (%1$d)</string>
-  <string name="main_models_tab_title" translatable="true" description="Tab label in the Model Manager for main LLM models, with a placeholder for the number of models. [CHAR_LIMIT=30]">Main models (%1$d)</string>
+  <string name="supplementary_models_tab_title" translatable="true" description="Tab label in the Model Manager for supplementary models (such as TTS models), with a placeholder for the number of models. [CHAR_LIMIT=35]">Speech &amp; extras (%1$d)</string>
+  <string name="main_models_tab_title" translatable="true" description="Tab label in the Model Manager for main LLM models, with a placeholder for the number of models. [CHAR_LIMIT=30]">AI models (%1$d)</string>
   <string name="tts_available_voices_label" translatable="true" description="Header label for the list of available voices on a supplementary model card. [CHAR_LIMIT=30]">Available voices</string>
   <string name="tts_android_system_builtin_name" translatable="true" description="Display name for the built-in Android system Text-to-Speech engine. [CHAR_LIMIT=45]">Android System (Built-in)</string>
   <string name="default_voice_label" translatable="true" description="Fallback display name for the default TTS voice when no specific voice name is set; voice refers to generic spoken speech output. [CHAR_LIMIT=18]">Default</string>

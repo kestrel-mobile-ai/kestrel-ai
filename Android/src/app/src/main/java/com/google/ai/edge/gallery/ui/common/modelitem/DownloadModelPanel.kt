@@ -16,6 +16,8 @@
 
 package com.google.ai.edge.gallery.ui.common.modelitem
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
@@ -99,14 +101,13 @@ fun DownloadModelPanel(
                 animatedVisibilityScope = animatedVisibilityScope,
               )
               .then(buttonModifier),
-          colors =
-            ButtonDefaults.buttonColors(
-              containerColor = MaterialTheme.colorScheme.secondaryContainer
-            ),
+          colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+          shape = RoundedCornerShape(12.dp),
           contentPadding = PaddingValues(horizontal = 12.dp),
           onClick = { onBenchmarkClicked?.invoke() },
         ) {
-          val textColor = MaterialTheme.colorScheme.onSecondaryContainer
+          val textColor = MaterialTheme.colorScheme.onSurface
           Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -143,14 +144,13 @@ fun DownloadModelPanel(
                 animatedVisibilityScope = animatedVisibilityScope,
               )
               .then(buttonModifier),
-          colors =
-            ButtonDefaults.buttonColors(
-              containerColor = MaterialTheme.colorScheme.secondaryContainer
-            ),
+          colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+          shape = RoundedCornerShape(12.dp),
           contentPadding = PaddingValues(horizontal = 12.dp),
           onClick = { modelManagerViewModel.downloadModelAfterMobileDataCheck(task, model) },
         ) {
-          val textColor = MaterialTheme.colorScheme.onSecondaryContainer
+          val textColor = MaterialTheme.colorScheme.onSurface
           Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),

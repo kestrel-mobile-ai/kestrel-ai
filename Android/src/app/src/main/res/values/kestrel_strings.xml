@@ -33,4 +33,9 @@
   <string name="kestrel_desc_phone_actions" description="Home list description for Phone Actions. [CHAR_LIMIT=50]">Control the phone with a sentence</string>
   <string name="kestrel_desc_photo_search" description="Home list description for Photo Search. [CHAR_LIMIT=50]">Find photos by describing them</string>
   <string name="kestrel_desc_video_search" description="Home list description for Video Search. [CHAR_LIMIT=50]">Jump to a moment in a video</string>
+
+  <!-- Models screen -->
+  <string name="kestrel_filter_all" description="Models filter chip: show all models. [CHAR_LIMIT=14]">All</string>
+  <string name="kestrel_filter_tpu" description="Models filter chip: only models with a TPU build. [CHAR_LIMIT=14]">TPU</string>
+  <string name="kestrel_filter_downloaded" description="Models filter chip: only downloaded models. [CHAR_LIMIT=14]">Downloaded</string>
 </resources>

@@ -16,6 +16,13 @@
 
 package com.google.ai.edge.gallery.ui.modelmanager
 
+import com.google.ai.edge.gallery.data.ModelDownloadStatusType
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.border
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -167,6 +174,7 @@ fun GlobalModelManager(
   val snackbarHostState = remember { SnackbarHostState() }
   val modelItemExpandedStates = remember { mutableStateMapOf<String, Boolean>() }
   var selectedTab by remember { mutableStateOf(ModelManagerTab.MAIN) }
+  var modelFilter by remember { mutableStateOf(KestrelModelFilter.ALL) }
   var pendingFocusModelName by rememberSaveable { mutableStateOf<String?>(null) }
   var pendingOpenTryIt by rememberSaveable { mutableStateOf(false) }
   var highlightedModelName by remember { mutableStateOf<String?>(null) }
@@ -521,7 +529,36 @@ fun GlobalModelManager(
             )
           }
           if (!showSupplementaryTab) {
-            items(builtInModels, key = { it.name }) { model ->
+            // Kestrel: All / TPU / Downloaded filter.
+            item(key = "kestrel_model_filter") {
+              Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(bottom = 4.dp),
+              ) {
+                for (f in KestrelModelFilter.entries) {
+                  KestrelFilterChip(
+                    label = stringResource(f.labelRes),
+                    selected = modelFilter == f,
+                    showBolt = f == KestrelModelFilter.TPU,
+                    onClick = { modelFilter = f },
+                  )
+                }
+              }
+            }
+            val filteredModels =
+              builtInModels.filter { model ->
+                val family = listOf(model) + modelVariants.getOrDefault(model.name, listOf())
+                when (modelFilter) {
+                  KestrelModelFilter.ALL -> true
+                  KestrelModelFilter.TPU -> family.any { it.supportsNpu }
+                  KestrelModelFilter.DOWNLOADED ->
+                    family.any {
+                      uiState.modelDownloadStatus[it.name]?.status ==
+                        ModelDownloadStatusType.SUCCEEDED
+                    }
+                }
+              }
+            items(filteredModels, key = { it.name }) { model ->
               val expanded = modelItemExpandedStates.getOrDefault(model.name, true)
               ModelItem(
                 model = model,
@@ -878,4 +915,44 @@ private fun getFileName(context: Context, uri: Uri): String? {
     return uri.lastPathSegment
   }
   return null
+}
+
+/** Model list filter on the Models screen. */
+private enum class KestrelModelFilter(val labelRes: Int) {
+  ALL(R.string.kestrel_filter_all),
+  TPU(R.string.kestrel_filter_tpu),
+  DOWNLOADED(R.string.kestrel_filter_downloaded),
+}
+
+/** Pill filter chip: filled silver when selected, outlined otherwise (Kestrel style guide). */
+@Composable
+private fun KestrelFilterChip(label: String, selected: Boolean, showBolt: Boolean, onClick: () -> Unit) {
+  val shape = androidx.compose.foundation.shape.RoundedCornerShape(50)
+  Row(
+    verticalAlignment = Alignment.CenterVertically,
+    modifier =
+      Modifier.clip(shape)
+        .then(
+          if (selected) Modifier.background(MaterialTheme.colorScheme.onSurface)
+          else
+            Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+        )
+        .selectable(selected = selected, role = androidx.compose.ui.semantics.Role.Tab, onClick = onClick)
+        .padding(horizontal = 14.dp, vertical = 8.dp),
+  ) {
+    if (showBolt) {
+      Icon(
+        androidx.compose.material.icons.Icons.Rounded.Bolt,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.tertiary,
+        modifier = Modifier.size(14.dp),
+      )
+      Spacer(Modifier.width(4.dp))
+    }
+    Text(
+      label,
+      style = MaterialTheme.typography.labelLarge,
+      color = if (selected) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface,
+    )
+  }
 }

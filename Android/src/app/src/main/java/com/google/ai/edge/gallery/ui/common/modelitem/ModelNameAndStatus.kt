@@ -16,6 +16,8 @@
 
 package com.google.ai.edge.gallery.ui.common.modelitem
 
+import androidx.compose.ui.unit.sp
+import com.google.ai.edge.gallery.ui.theme.headingFontFamily
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -102,7 +104,7 @@ fun ModelNameAndStatus(
       ) {
         Icon(
           Icons.Filled.Star,
-          tint = Color(0xFFFCC934),
+          tint = MaterialTheme.colorScheme.primary,
           contentDescription = null,
           modifier = Modifier.size(18.dp),
         )
@@ -168,7 +170,12 @@ fun ModelNameAndStatus(
         model.displayName.ifEmpty { model.name },
         maxLines = 1,
         overflow = TextOverflow.MiddleEllipsis,
-        style = MaterialTheme.typography.titleMedium,
+        style =
+          MaterialTheme.typography.titleMedium.copy(
+            fontFamily = headingFontFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 18.sp,
+          ),
         modifier = Modifier.weight(1f, fill = false),
       )
       when (model.modelType) {

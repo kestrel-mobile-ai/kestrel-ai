@@ -202,7 +202,7 @@ private fun KestrelHeader(onModelsClicked: () -> Unit, onSettingsClicked: () -> 
     Image(
       painter = painterResource(R.drawable.kestrel_logo),
       contentDescription = null,
-      modifier = Modifier.size(32.dp).clip(CircleShape),
+      modifier = Modifier.size(40.dp).clip(CircleShape),
     )
     Spacer(Modifier.size(10.dp))
     Text(

@@ -16,6 +16,7 @@
 
 package com.google.ai.edge.gallery.customtasks.agentchat
 
+import com.google.ai.edge.gallery.ui.theme.customColors
 import android.content.Context
 import android.os.Bundle
 import android.util.Log
@@ -589,7 +590,7 @@ fun AgentChatScreen(
                   MaterialTheme.typography.headlineLarge.copy(
                     fontWeight = FontWeight.Medium,
                     brush =
-                      Brush.linearGradient(colors = listOf(Color(0xFF85B1F8), Color(0xFF3174F1))),
+                      Brush.linearGradient(colors = MaterialTheme.customColors.appTitleGradientColors),
                   ),
                 modifier = Modifier.padding(top = 12.dp, bottom = 16.dp),
                 textAlign = TextAlign.Center,

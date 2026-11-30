@@ -161,8 +161,8 @@ val LocalCustomColors: ProvidableCompositionLocal<CustomColors> = staticComposit
 
 val lightCustomColors =
   CustomColors(
-    appTitleGradientColors = listOf(Color(0xFF85B1F8), Color(0xFF3174F1)),
-    tabHeaderBgColor = Color(0xFF3174F1),
+    appTitleGradientColors = listOf(Color(0xFF0B1F3F), Color(0xFF1E4FA8)),
+    tabHeaderBgColor = Color(0xFF1E4FA8),
     taskCardBgColor = surfaceContainerLowestLight,
     taskBgColors =
       listOf(
@@ -198,10 +198,10 @@ val lightCustomColors =
         Color(0xFFCAA12A),
       ),
     taskIconShapeBgColor = Color.White,
-    homeBottomGradient = listOf(Color(0x00F8F9FF), Color(0xffFFEFC9)),
-    agentBubbleBgColor = Color(0xFFe9eef6),
-    userBubbleBgColor = Color(0xFF32628D),
-    linkColor = Color(0xFF32628D),
+    homeBottomGradient = listOf(Color(0x00F6F8FC), Color(0xFFFFEBC2)),
+    agentBubbleBgColor = Color(0xFFE6ECF6),
+    userBubbleBgColor = Color(0xFF1E4FA8),
+    linkColor = Color(0xFF1E4FA8),
     successColor = Color(0xff3d860b),
     positiveStrokeColor = Color(0xff3d860b),
     negativeStrokeColor = Color(0xffd93025),
@@ -215,7 +215,7 @@ val lightCustomColors =
     errorTextColor = Color(0xffd93025),
     newFeatureContainerColor = Color(0xFFEEDCFE),
     newFeatureTextColor = Color(0xFF400B84),
-    bgStarColor = Color(0x3A669AF5),
+    bgStarColor = Color(0x55D9A53A),
     promoBannerBgBrush =
       Brush.linearGradient(
         colorStops =
@@ -245,19 +245,19 @@ val lightCustomColors =
 
 val darkCustomColors =
   CustomColors(
-    appTitleGradientColors = listOf(Color(0xFF85B1F8), Color(0xFF3174F1)),
-    tabHeaderBgColor = Color(0xFF3174F1),
+    appTitleGradientColors = listOf(Color(0xFFE3E8F2), Color(0xFF6FA8FF)),
+    tabHeaderBgColor = Color(0xFF1E4FA8),
     taskCardBgColor = surfaceContainerHighDark,
     taskBgColors =
       listOf(
         // red
-        Color(0xFF181210),
+        Color(0xFF1A1322),
         // green
-        Color(0xFF131711),
+        Color(0xFF0E1C25),
         // blue
-        Color(0xFF191924),
+        Color(0xFF0C1A35),
         // yellow
-        Color(0xFF1A1813),
+        Color(0xFF1A1A24),
       ),
     taskBgGradientColors =
       listOf(
@@ -281,11 +281,11 @@ val darkCustomColors =
         // yellow
         Color(0xFFCAA12A),
       ),
-    taskIconShapeBgColor = Color(0xFF202124),
-    homeBottomGradient = listOf(Color(0x00F8F9FF), Color(0x1AF6AD01)),
-    agentBubbleBgColor = Color(0xFF1b1c1d),
-    userBubbleBgColor = Color(0xFF1f3760),
-    linkColor = Color(0xFF9DCAFC),
+    taskIconShapeBgColor = Color(0xFF0F2140),
+    homeBottomGradient = listOf(Color(0x0007122A), Color(0x26F5C04E)),
+    agentBubbleBgColor = Color(0xFF0F2140),
+    userBubbleBgColor = Color(0xFF1E4FA8),
+    linkColor = Color(0xFF8EB8FF),
     successColor = Color(0xFFA1CE83),
     positiveStrokeColor = Color(0xff3d860b),
     negativeStrokeColor = Color(0xffd93025),
@@ -299,10 +299,10 @@ val darkCustomColors =
     errorTextColor = Color(0xffee675c),
     newFeatureContainerColor = Color(0xFFEEDCFE),
     newFeatureTextColor = Color(0xFF400B84),
-    bgStarColor = Color(0x19346BF0),
+    bgStarColor = Color(0x40F5C04E),
     promoBannerBgBrush =
       Brush.linearGradient(
-        colorStops = arrayOf(0.0f to Color(0x82183570), 0.8077f to Color(0x820A122D)),
+        colorStops = arrayOf(0.0f to Color(0x821E4FA8), 0.8077f to Color(0x8207122A)),
         start = Offset(0f, 0f),
         end = Offset(0f, Float.POSITIVE_INFINITY),
       ),

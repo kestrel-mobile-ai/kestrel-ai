@@ -17,92 +17,37 @@
 package com.google.ai.edge.gallery
 
 import android.os.Bundle
-import android.util.Log
 import androidx.annotation.VisibleForTesting
-import com.google.firebase.Firebase
-import com.google.firebase.analytics.FirebaseAnalytics
-import com.google.firebase.analytics.analytics
-
-private const val TAG = "AGAnalyticsFirebase"
 
 /**
- * The [FirebaseAnalytics] instance, or `null` if Firebase Analytics is not available.
- *
- * Resolved once on first access.
- */
-private val firebaseAnalyticsDelegate: FirebaseAnalytics? by lazy {
-  runCatching { Firebase.analytics }
-    .onFailure { exception ->
-      // Firebase.analytics can throw an exception if goolgle-services is not set up, e.g.,
-      // missing google-services.json.
-      Log.w(TAG, "Firebase Analytics is not available", exception)
-    }
-    .getOrNull()
-}
-
-/**
- * Thin wrapper around [FirebaseAnalytics] exposing the subset of its API used by the app.
- *
- * [FirebaseAnalytics] is a final class that is unavailable in Robolectric unit tests, so tests set
- * [eventHandler] or [galleryEventSinkForTesting] to intercept and verify logged events and their
- * parameters instead.
+ * Kestrel AI collects no analytics. This object keeps upstream's analytics API so call sites stay
+ * unchanged (easier upstream merges), but events are dropped unless a test installs a handler.
  */
 object GalleryAnalytics {
-  /**
-   * Optional handler that intercepts every logged event instead of sending it to Firebase.
-   *
-   * Unit tests set this to verify logged event names and parameters, and must reset it to `null`
-   * when done.
-   */
+  /** Test hook: receives every event passed to [logEvent]. Reset to `null` when done. */
   @VisibleForTesting @Volatile var eventHandler: ((name: String, params: Bundle?) -> Unit)? = null
 
-  /**
-   * When set, receives every event logged through [logGalleryEvent] instead of Firebase Analytics.
-   *
-   * Tests set it to capture the logged events and their params, and reset it to null afterwards.
-   */
+  /** Test hook: receives every event passed to [logGalleryEvent]. Reset to `null` when done. */
   @VisibleForTesting @Volatile var galleryEventSinkForTesting: ((String, Bundle) -> Unit)? = null
 
-  /**
-   * Logs the [name] event with [params] to Firebase Analytics, or forwards it to [eventHandler]
-   * instead when one is set.
-   */
+  /** Drops [name] (no analytics), or forwards it to [eventHandler] in tests. */
   fun logEvent(name: String, params: Bundle? = null) {
-    val handler = eventHandler
-    if (handler != null) {
-      handler(name, params)
-      return
-    }
-    firebaseAnalyticsDelegate?.logEvent(name, params)
+    eventHandler?.invoke(name, params)
   }
 
-  /**
-   * Logs the Firebase Analytics event [name] with [params], or hands it to
-   * [galleryEventSinkForTesting] in tests.
-   */
+  /** Drops [name] (no analytics), or forwards it to [galleryEventSinkForTesting] in tests. */
   fun logGalleryEvent(name: String, params: Bundle) {
-    val sink = galleryEventSinkForTesting
-    if (sink != null) {
-      sink(name, params)
-      return
-    }
-    firebaseAnalytics?.logEvent(name, params)
+    galleryEventSinkForTesting?.invoke(name, params)
   }
 
-  /** Enables or disables Firebase Analytics collection for this app. */
-  fun setAnalyticsCollectionEnabled(enabled: Boolean) {
-    firebaseAnalyticsDelegate?.setAnalyticsCollectionEnabled(enabled)
-  }
+  /** No-op: there is no analytics collection to enable. */
+  @Suppress("UNUSED_PARAMETER")
+  fun setAnalyticsCollectionEnabled(enabled: Boolean) {}
 }
 
-/**
- * Returns [GalleryAnalytics] if events can be logged, i.e. when [GalleryAnalytics.eventHandler] is
- * set or Firebase Analytics is available, or `null` otherwise.
- */
+/** Non-null only while a test handler is installed, so production code logs nothing. */
 val firebaseAnalytics: GalleryAnalytics?
-  get() = GalleryAnalytics.takeIf {
-    GalleryAnalytics.eventHandler != null || firebaseAnalyticsDelegate != null
-  }
+  get() = GalleryAnalytics.takeIf { GalleryAnalytics.eventHandler != null }
 
 enum class GalleryEvent(val id: String) {
   CAPABILITY_SELECT(id = "capability_select"),

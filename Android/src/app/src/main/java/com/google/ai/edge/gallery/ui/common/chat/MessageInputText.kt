@@ -569,8 +569,9 @@ fun MessageInputText(
                   .padding(vertical = 8.dp)
                   .background(
                     MaterialTheme.colorScheme.surfaceContainerLow,
-                    RoundedCornerShape(16.dp),
+                    RoundedCornerShape(22.dp),
                   )
+                  .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp))
             ) {
               // First row: text field for input.
               Row(

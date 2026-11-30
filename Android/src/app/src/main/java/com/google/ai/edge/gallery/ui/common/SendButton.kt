@@ -16,6 +16,8 @@
 
 package com.google.ai.edge.gallery.ui.common
 
+import com.google.ai.edge.gallery.ui.theme.kestrelOnPrimaryContainer
+import com.google.ai.edge.gallery.ui.theme.kestrelPrimaryContainer
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowUpward
@@ -50,8 +52,8 @@ fun SendButton(
     enabled = enabled,
     colors =
       IconButtonDefaults.iconButtonColors(
-        containerColor = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
+        containerColor = MaterialTheme.kestrelPrimaryContainer,
+        contentColor = MaterialTheme.kestrelOnPrimaryContainer,
         disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
         disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
       ),

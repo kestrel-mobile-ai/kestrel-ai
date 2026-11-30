@@ -102,8 +102,8 @@
   <string name="confirm_delete_model_dialog_content" translatable="true" description="Content of confirmation dialog for deleting a downloaded model. Contains model name placeholder. [CHAR_LIMIT=111]">Are you sure you want to delete the downloaded model \"%s\"?</string>
   <string name="conversation_reset_message" translatable="true" description="Chat notification message indicating the conversation context was reset. [CHAR_LIMIT=110]">Conversation was reset</string>
   <string name="engin_reset_message" translatable="true" description="Chat notification message indicating the underlying model engine was reset. [CHAR_LIMIT=110]">Engine was reset</string>
-  <string name="chat_agent_agent_name" translatable="true" description="Display name for the AI Agent in chat. [CHAR_LIMIT=18]">Agent</string>
-  <string name="chat_generic_agent_name" translatable="true" description="Display name for the model in chat. [CHAR_LIMIT=18]">Model</string>
+  <string name="chat_agent_agent_name" translatable="true" description="Display name for the AI Agent in chat. [CHAR_LIMIT=18]">Kestrel</string>
+  <string name="chat_generic_agent_name" translatable="true" description="Display name for the model in chat. [CHAR_LIMIT=18]">Kestrel</string>
   <string name="chat_generic_result_name" translatable="true" description="Label indicating the result of a chat operation. [CHAR_LIMIT=18]">Result</string>
   <string name="clear" translatable="true" description="Content description for a button to clear text input. [CHAR_LIMIT=9]">Clear</string>
   <string name="collect" translatable="true" description="Action label to collect items. [CHAR_LIMIT=18]">Collect</string>
@@ -247,7 +247,7 @@
   <string name="tap_to_see_value" translatable="true" description="Instruction text guiding users how to view specific data points on a benchmark chart. [CHAR_LIMIT=41]">Tap on graph to see value</string>
   <string name="test" translatable="true" description="Button label or header for testing functionality. [CHAR_LIMIT=18]">Test</string>
   <string name="text_image_generation_text_field_placeholder" translatable="true" description="Placeholder hint in a text field for generating images from text prompts. [CHAR_LIMIT=30]">Type prompt…</string>
-  <string name="text_input_placeholder_llm_chat" translatable="true" description="Placeholder hint in the chat message input field (e.g., 'Type prompt...'). [CHAR_LIMIT=30]">Type prompt…</string>
+  <string name="text_input_placeholder_llm_chat" translatable="true" description="Placeholder hint in the chat message input field (e.g., 'Type prompt...'). [CHAR_LIMIT=30]">Message Kestrel…</string>
   <string name="tos_dialog_title_app" translatable="true" description="Title of the onboarding Terms of Service dialog. [CHAR_LIMIT=45]">Welcome to Kestrel AI</string>
   <!-- Body text of the Terms of Service dialog. Contains links to Google Terms of Service and Privacy Policy. -->
   <string name="tos_dialog_body" translatable="true" description="Main legal and privacy text inside the Terms of Service dialog. [CHAR_LIMIT=997]">By using this app, you agree that it is provided as-is under the Apache 2.0 license, without warranty.\n\nKestrel AI runs models on your device. It does not collect usage analytics, and your chats, images and documents stay on your phone. The app only connects to the internet to download models you choose (for example from Hugging Face).\n\nYour use of each model is subject to the applicable model license terms.</string>

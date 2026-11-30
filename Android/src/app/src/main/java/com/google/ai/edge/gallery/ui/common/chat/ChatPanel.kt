@@ -599,10 +599,7 @@ fun ChatPanel(
               horizontalAlignment = hAlign,
             ) messageColumn@{
               // Sender row.
-              var agentName = stringResource(task.agentNameRes)
-              if (message.accelerator.isNotEmpty()) {
-                agentName = "$agentName on ${message.accelerator}"
-              }
+              val agentName = stringResource(task.agentNameRes)
               if (!message.hideSenderLabel) {
                 if (message.side == ChatSide.AGENT && ttsController != null) {
                   Row(

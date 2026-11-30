@@ -19,6 +19,11 @@ package com.google.ai.edge.gallery.ui.common.chat
 // import androidx.compose.ui.tooling.preview.Preview
 // import com.google.ai.edge.gallery.ui.theme.GalleryTheme
 
+import com.google.ai.edge.gallery.ui.home.TpuBadge
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -55,6 +60,43 @@ data class MessageLayoutConfig(
 fun MessageSender(message: ChatMessage, agentName: String = "", imageHistoryCurIndex: Int = 0) {
   // No user label for system messages.
   if (message.side == ChatSide.SYSTEM) {
+    return
+  }
+  val isStatusMessage =
+    message is ChatMessageBenchmarkResult ||
+      message is ChatMessageBenchmarkLlmResult ||
+      message is ChatMessageImageWithHistory
+  // Kestrel: the user's own messages need no "You" label (the bubble side says it).
+  if (message.side == ChatSide.USER && !isStatusMessage) {
+    return
+  }
+  // Kestrel: model replies show the kestrel avatar, the name and where it ran.
+  if (message.side == ChatSide.AGENT && !isStatusMessage) {
+    Row(
+      verticalAlignment = Alignment.CenterVertically,
+      modifier = Modifier.padding(bottom = 4.dp),
+    ) {
+      Image(
+        painter = painterResource(R.drawable.kestrel_logo),
+        contentDescription = null,
+        modifier = Modifier.size(22.dp).clip(CircleShape),
+      )
+      Spacer(modifier = Modifier.width(8.dp))
+      Text(
+        agentName,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      val acc = message.accelerator.uppercase()
+      if (acc.isNotEmpty()) {
+        Spacer(modifier = Modifier.width(8.dp))
+        if (acc == "TPU" || acc == "NPU") {
+          TpuBadge(text = acc)
+        } else {
+          Text(acc, style = bodySmallNarrow, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+      }
+    }
     return
   }
 

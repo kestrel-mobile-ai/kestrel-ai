@@ -43,6 +43,7 @@ class MessageBubbleShape(
     density: Density,
   ): Outline {
     val radiusPx = with(density) { radius.toPx() }
+    val tailPx = radiusPx * 0.3f
     val path =
       Path().apply {
         addRoundRect(
@@ -51,14 +52,16 @@ class MessageBubbleShape(
             top = 0f,
             right = size.width,
             bottom = size.height,
+            // Kestrel: rounded on all corners with a small tail corner, top-left for the model
+            // (hardCornerAtLeftOrRight) and bottom-right for the user.
             topLeftCornerRadius =
-              if (hardCornerAtLeftOrRight) CornerRadius(0f, 0f)
+              if (hardCornerAtLeftOrRight) CornerRadius(tailPx, tailPx)
               else CornerRadius(radiusPx, radiusPx),
-            topRightCornerRadius =
-              if (hardCornerAtLeftOrRight) CornerRadius(radiusPx, radiusPx)
-              else CornerRadius(0f, 0f), // No rounding here
+            topRightCornerRadius = CornerRadius(radiusPx, radiusPx),
             bottomLeftCornerRadius = CornerRadius(radiusPx, radiusPx),
-            bottomRightCornerRadius = CornerRadius(radiusPx, radiusPx),
+            bottomRightCornerRadius =
+              if (hardCornerAtLeftOrRight) CornerRadius(radiusPx, radiusPx)
+              else CornerRadius(tailPx, tailPx),
           )
         )
       }

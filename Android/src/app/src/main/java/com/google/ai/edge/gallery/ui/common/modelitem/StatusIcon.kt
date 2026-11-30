@@ -58,7 +58,7 @@ fun StatusIcon(
   ) {
     val color =
       if (task != null) {
-        getTaskBgGradientColors(task = task).getOrNull(1) ?: MaterialTheme.colorScheme.primary
+        MaterialTheme.colorScheme.primary
       } else {
         MaterialTheme.colorScheme.primary
       }

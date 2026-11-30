@@ -16,6 +16,10 @@
 
 package com.google.ai.edge.gallery.ui.common
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import com.google.ai.edge.gallery.ui.theme.headingFontFamily
+import com.google.ai.edge.gallery.ui.home.kestrelTaskIcon
 import android.os.Bundle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -163,14 +167,22 @@ fun ModelPageAppBar(
         ) {
           val tintColor =
             if (useThemeColor) MaterialTheme.colorScheme.onSurface
-            else getTaskIconColor(task = task)
-          val icon = task.icon ?: task.iconVectorResourceId?.let { ImageVector.vectorResource(it) }
+            else MaterialTheme.colorScheme.primary
+          val icon =
+            kestrelTaskIcon(task.id)
+              ?: task.icon
+              ?: task.iconVectorResourceId?.let { ImageVector.vectorResource(it) }
           if (icon != null) {
             Icon(icon, tint = tintColor, modifier = Modifier.size(24.dp), contentDescription = null)
           }
           Text(
             task.label,
-            style = MaterialTheme.typography.titleMedium,
+            style =
+              MaterialTheme.typography.titleMedium.copy(
+                fontFamily = headingFontFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 18.sp,
+              ),
             color = MaterialTheme.colorScheme.onSurface,
           )
         }

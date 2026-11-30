@@ -22,13 +22,12 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import dagger.multibindings.IntoSet
 
 @Module
 @InstallIn(SingletonComponent::class)
 internal object TinyGardenTaskModule {
-  @Provides
-  @IntoSet
+  // Kestrel AI: Google demo not shipped. Re-add @Provides @IntoSet to enable it.
+  @Suppress("unused")
   fun provideTask(@ApplicationContext context: Context): CustomTask {
     return TinyGardenTask(context)
   }

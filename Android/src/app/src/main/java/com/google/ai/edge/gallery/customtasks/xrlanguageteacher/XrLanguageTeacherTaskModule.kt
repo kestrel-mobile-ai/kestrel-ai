@@ -32,14 +32,13 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import dagger.multibindings.IntoSet
 import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
 internal object XrLanguageTeacherTaskModule {
-  @Provides
-  @IntoSet
+  // Kestrel AI: Google demo not shipped. Re-add @Provides @IntoSet to enable it.
+  @Suppress("unused")
   fun provideXrLanguageTeacherTask(
     @ApplicationContext context: Context,
     @XrLanguageTeacherDictionary dictionaryDataStore: DataStore<Dictionary>,

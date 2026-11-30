@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for Kestrel AI's own screens. -->
+<resources>
+  <string name="kestrel_wordmark" translatable="false">Kestrel</string>
+
+  <!-- Home: status card -->
+  <string name="kestrel_home_tpu_ready" description="Badge on the home screen when the phone's TPU can run models. [CHAR_LIMIT=16]">TPU ready</string>
+  <string name="kestrel_home_no_tpu" description="Badge on the home screen when the phone has no supported TPU and models run on GPU/CPU. [CHAR_LIMIT=16]">GPU / CPU</string>
+  <string name="kestrel_home_runs_on_tpu" description="Line under the recommended model name when it runs on the TPU. [CHAR_LIMIT=60]">Runs on the TPU</string>
+  <string name="kestrel_home_runs_on_gpu" description="Line under the recommended model name when it runs on the GPU or CPU. [CHAR_LIMIT=60]">Runs on the GPU</string>
+  <string name="kestrel_home_not_downloaded" description="Line under the recommended model name when it has not been downloaded yet. [CHAR_LIMIT=60]">Not downloaded yet</string>
+  <string name="kestrel_home_stat_read" description="Unit label under the prompt reading speed number, tokens per second. [CHAR_LIMIT=14]">read tok/s</string>
+  <string name="kestrel_home_stat_write" description="Unit label under the text generation speed number, tokens per second. [CHAR_LIMIT=14]">write tok/s</string>
+  <string name="kestrel_home_stat_load" description="Unit label under the model load time. [CHAR_LIMIT=14]">load</string>
+  <string name="kestrel_home_benchmark_hint" description="Shown when no benchmark has been run for the recommended model yet. [CHAR_LIMIT=80]">Run a benchmark from Models to see its speed on this phone.</string>
+  <string name="kestrel_home_start_chat" description="Primary button on the home screen that opens chat. [CHAR_LIMIT=20]">Start chat</string>
+  <string name="kestrel_home_models" description="Button on the home screen that opens the model library. [CHAR_LIMIT=12]">Models</string>
+  <string name="kestrel_home_settings" description="Accessibility label for the settings button. [CHAR_LIMIT=20]">Settings</string>
+
+  <!-- Home: sections -->
+  <string name="kestrel_section_create" description="Home section heading for the main AI tools. [CHAR_LIMIT=20]">Create</string>
+  <string name="kestrel_section_automate" description="Home section heading for skills and phone actions. [CHAR_LIMIT=20]">Automate</string>
+  <string name="kestrel_section_media" description="Home section heading for photo and video search. [CHAR_LIMIT=20]">Your media</string>
+  <string name="kestrel_section_more" description="Home section heading for any other tools. [CHAR_LIMIT=20]">More</string>
+  <string name="kestrel_privacy_footer" description="Footer on the home screen about privacy. [CHAR_LIMIT=80]">Everything runs on this phone. Nothing is uploaded.</string>
+
+  <!-- Home: tool descriptions -->
+  <string name="kestrel_desc_chat" description="Home list description for Chat. [CHAR_LIMIT=50]">Talk with an on-device model</string>
+  <string name="kestrel_desc_vision" description="Home list description for Vision. [CHAR_LIMIT=50]">Ask about photos, screenshots and documents</string>
+  <string name="kestrel_desc_transcribe" description="Home list description for Transcribe. [CHAR_LIMIT=50]">Turn speech into text, or translate it</string>
+  <string name="kestrel_desc_prompt_builder" description="Home list description for Prompt Builder. [CHAR_LIMIT=50]">Rewrite, summarize or draft from one prompt</string>
+  <string name="kestrel_desc_skills" description="Home list description for Skills. [CHAR_LIMIT=50]">Multi-step tasks with tools</string>
+  <string name="kestrel_desc_phone_actions" description="Home list description for Phone Actions. [CHAR_LIMIT=50]">Control the phone with a sentence</string>
+  <string name="kestrel_desc_photo_search" description="Home list description for Photo Search. [CHAR_LIMIT=50]">Find photos by describing them</string>
+  <string name="kestrel_desc_video_search" description="Home list description for Video Search. [CHAR_LIMIT=50]">Jump to a moment in a video</string>
+</resources>

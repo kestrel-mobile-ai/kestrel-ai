@@ -16,36 +16,53 @@
 
 package com.google.ai.edge.gallery.ui.theme
 
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.google.ai.edge.gallery.R
 
+// Kestrel AI type: Inter for text, Space Grotesk for headings and numbers. Both are variable
+// fonts under the SIL Open Font License (see docs/licenses/), one file per family.
+@OptIn(ExperimentalTextApi::class)
+private fun inter(weight: Int) =
+  Font(
+    R.font.inter,
+    FontWeight(weight),
+    variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
+  )
+
+@OptIn(ExperimentalTextApi::class)
+private fun spaceGrotesk(weight: Int) =
+  Font(
+    R.font.space_grotesk,
+    FontWeight(weight),
+    variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
+  )
+
 val appFontFamily =
   FontFamily(
-    Font(R.font.nunito_regular, FontWeight.Normal),
-    Font(R.font.nunito_extralight, FontWeight.ExtraLight),
-    Font(R.font.nunito_light, FontWeight.Light),
-    Font(R.font.nunito_medium, FontWeight.Medium),
-    Font(R.font.nunito_semibold, FontWeight.SemiBold),
-    Font(R.font.nunito_bold, FontWeight.Bold),
-    Font(R.font.nunito_extrabold, FontWeight.ExtraBold),
-    Font(R.font.nunito_black, FontWeight.Black),
+    inter(200), inter(300), inter(400), inter(500), inter(600), inter(700), inter(800), inter(900),
   )
+
+/** Headings, titles, numbers and the wordmark. Space Grotesk ships weights 300 to 700. */
+val headingFontFamily =
+  FontFamily(spaceGrotesk(300), spaceGrotesk(400), spaceGrotesk(500), spaceGrotesk(600), spaceGrotesk(700))
 
 val baseline = Typography()
 
 val AppTypography =
   Typography(
-    displayLarge = baseline.displayLarge.copy(fontFamily = appFontFamily),
-    displayMedium = baseline.displayMedium.copy(fontFamily = appFontFamily),
-    displaySmall = baseline.displaySmall.copy(fontFamily = appFontFamily),
-    headlineLarge = baseline.headlineLarge.copy(fontFamily = appFontFamily),
-    headlineMedium = baseline.headlineMedium.copy(fontFamily = appFontFamily),
-    headlineSmall = baseline.headlineSmall.copy(fontFamily = appFontFamily),
-    titleLarge = baseline.titleLarge.copy(fontFamily = appFontFamily),
+    displayLarge = baseline.displayLarge.copy(fontFamily = headingFontFamily),
+    displayMedium = baseline.displayMedium.copy(fontFamily = headingFontFamily),
+    displaySmall = baseline.displaySmall.copy(fontFamily = headingFontFamily),
+    headlineLarge = baseline.headlineLarge.copy(fontFamily = headingFontFamily),
+    headlineMedium = baseline.headlineMedium.copy(fontFamily = headingFontFamily),
+    headlineSmall = baseline.headlineSmall.copy(fontFamily = headingFontFamily),
+    titleLarge = baseline.titleLarge.copy(fontFamily = headingFontFamily),
     titleMedium = baseline.titleMedium.copy(fontFamily = appFontFamily),
     titleSmall = baseline.titleSmall.copy(fontFamily = appFontFamily),
     bodyLarge = baseline.bodyLarge.copy(fontFamily = appFontFamily),
@@ -90,7 +107,7 @@ val bodySmallMediumNarrowBold =
 
 val homePageTitleStyle =
   baseline.displayMedium.copy(
-    fontFamily = appFontFamily,
+    fontFamily = headingFontFamily,
     fontSize = 48.sp,
     lineHeight = 48.sp,
     letterSpacing = -1.sp,
@@ -102,9 +119,9 @@ val bodyMediumMedium =
   baseline.bodyMedium.copy(fontFamily = appFontFamily, fontWeight = FontWeight.Medium)
 
 val headlineLargeMedium =
-  baseline.headlineLarge.copy(fontFamily = appFontFamily, fontWeight = FontWeight.Medium)
+  baseline.headlineLarge.copy(fontFamily = headingFontFamily, fontWeight = FontWeight.Medium)
 
 val emptyStateTitle =
-  baseline.headlineSmall.copy(fontFamily = appFontFamily, fontSize = 37.sp, lineHeight = 50.sp)
+  baseline.headlineSmall.copy(fontFamily = headingFontFamily, fontSize = 37.sp, lineHeight = 50.sp)
 val emptyStateContent =
   baseline.headlineSmall.copy(fontFamily = appFontFamily, fontSize = 16.sp, lineHeight = 22.sp)

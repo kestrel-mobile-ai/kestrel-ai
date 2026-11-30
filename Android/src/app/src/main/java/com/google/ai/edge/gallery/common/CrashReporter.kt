@@ -158,14 +158,7 @@ object CrashReporter {
         appendLine()
         val lines = readRawLog(DIAGNOSTIC_LINES_SCANNED)
         appendLine("--- Busiest log tags (last ${lines.size} lines) ---")
-        lines
-          .mapNotNull { line -> line.split(Regex("\\s+"), limit = 7).getOrNull(5)?.removeSuffix(":") }
-          .groupingBy { it }
-          .eachCount()
-          .entries
-          .sortedByDescending { it.value }
-          .take(15)
-          .forEach { appendLine("${it.value}\t${it.key}") }
+        appendLine(busiestTags(lines))
         appendLine()
         appendLine("--- Engine / TPU log ---")
         appendLine(
@@ -181,6 +174,20 @@ object CrashReporter {
       .take(MAX_REPORT_CHARS)
 
   private const val DIAGNOSTIC_LINES_SCANNED = 30000
+
+  // A plain loop: `groupingBy` inlined into buildString's lambda trips a Kotlin compiler bug
+  // ("Couldn't load KotlinClass ...$$inlined$groupingBy$1") that breaks clean builds.
+  private fun busiestTags(lines: List<String>): String {
+    val counts = HashMap<String, Int>()
+    for (line in lines) {
+      val tag = line.split(Regex("\\s+"), limit = 7).getOrNull(5)?.removeSuffix(":") ?: continue
+      counts[tag] = (counts[tag] ?: 0) + 1
+    }
+    return counts.entries
+      .sortedByDescending { it.value }
+      .take(15)
+      .joinToString("\n") { "${it.value}\t${it.key}" }
+  }
 
   private fun readRawLog(lineCount: Int): List<String> =
     try {

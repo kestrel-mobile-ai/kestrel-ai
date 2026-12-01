@@ -3,8 +3,11 @@
 Turns an uncompiled LiteRT-LM bundle (`.litertlm`) into one that runs on a Pixel's TPU
 (Tensor G5 = Pixel 10, Tensor G6 = Pixel 11), using only Google's public tools.
 
-**Status:** packaging verified (unpack → rebuild round trip of Gemma 4 E2B). The compile step
-needs the Google Tensor compiler, which is still gated (see Requirements) and is untested here.
+**Status (Dec 2026):** packaging verified (unpack → rebuild round trip of Gemma 4 E2B); the Tensor
+compiler (beta SDK v2.1 and v2.2) compiles small models for Tensor G6 here. **LLM decoders need far
+more RAM than a 15 GB machine:** the compiler worker is OOM-killed and the plugin reports only
+`Compilation has failed with error type: INTERNAL`. Every LLM tried (Gemma 4 E2B sections,
+Qwen3-0.6B, Qwen2.5-1.5B) partitioned 100% to the NPU, then hit that. Use a high-memory machine.
 
 ## How it works
 
@@ -34,7 +37,8 @@ uncompiled file, so a build from this pipeline may decode somewhat slower.
 
 ## Requirements
 
-- Linux x86_64, Python 3.10–3.13. RAM: ~16 GB for 2B models, 64 GB for ~4B, ~128 GB for 12B.
+- Linux x86_64, Python 3.10–3.13. RAM: well over 15 GB even for a 0.6B LLM decoder (OOM on a
+  15 GB machine); plan on 32–64 GB for ≤4B models and 128 GB+ for 12B.
 - `pip install ai-edge-litert==2.4.0 litert-lm-builder==0.20.0`
 - The **Google Tensor ML SDK compiler**. As of Nov 2026 the pip package
   `ai-edge-litert-sdk-google-tensor` tries to download it from a public URL that returns 404,
@@ -73,4 +77,24 @@ then benchmark against the published `gemma-4-E2B-it_Google_Tensor_G6.litertlm`.
 4. Gemma 4 12B from `google/gemma-4-12B-it-qat-q4_0-unquantized` (needs a ~128 GB RAM machine).
 
 New models (not just recompiles) also need exporting from Hugging Face to TFLite with
-`litert-torch` before this step.
+`litert-torch` before this step. Working export recipe (from the community Gemma 3 1B Tensor build,
+applied to Qwen3-0.6B):
+
+```python
+from litert_torch.generative.export_hf import export as E
+E.export(model="Qwen/Qwen3-0.6B", output_dir=OUT, task="text_generation",
+         prefill_lengths=[128], cache_length=4096,
+         externalize_embedder=True, split_cache=True,
+         enable_gpu_dynamic_cache=False, enable_gpu_dynamic_prefill=False,
+         keep_temporary_files=True, quantization_recipe=None)
+# then quantize the FLOAT model.tflite (not model_quantized.tflite) for G5/G6:
+from ai_edge_quantizer import quantizer, recipe as R
+q = quantizer.Quantizer(f"{OUT}/model.tflite"); q.load_quantization_recipe(R.dynamic_wi8_afp32())
+q.quantize().export_model("prefill_decode_wi8.tflite")
+# compile with google_tensor_enable_large_model_support=True only (no sharding/options).
+```
+
+Needs `pip install litert-torch==0.10.0 ai-edge-quantizer==0.10.1 tensorflow`. The exporter's own
+final packaging step can fail on a `litert_lm_builder` version mismatch; the intermediate files
+(`model.tflite`, `embedder_quantized.tflite`, `auxiliary.tflite`, tokenizer, metadata) are still
+written with `keep_temporary_files=True`.

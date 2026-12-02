@@ -804,7 +804,7 @@ constructor(
   }
 
   fun selectModel(model: Model) {
-    if (_uiState.value.selectedModel.name != model.name) {
+    if (_uiState.value.selectedModel !== model) { // same name can be a re-imported model
       _uiState.update { it.copy(selectedModel = model) }
     }
   }
@@ -1982,13 +1982,17 @@ constructor(
     val updatedImportedModels = importedModels.toList()
     dataStoreRepository.saveImportedModels(importedModels = updatedImportedModels)
 
-    // Update ui state.
+    // Update ui state. If a screen still holds the replaced model (same file re-imported with new
+    // settings, e.g. a different accelerator), point it at the new model so the new settings apply.
     _uiState.update {
+      val selected = it.selectedModel
+      val replacedSelected = selected.downloadInfo.imported && selected.name in replacedFileNames
       it.copy(
         tasks = it.tasks.toList(),
         modelDownloadStatus = modelDownloadStatus,
         importedModels = updatedImportedModels,
         modelImportingUpdateTrigger = System.currentTimeMillis(),
+        selectedModel = if (replacedSelected) model else selected,
       )
     }
 

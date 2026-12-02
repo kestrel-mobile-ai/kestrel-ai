@@ -198,6 +198,7 @@ open class Config(
     fun createLlmImportConfigs(
       accelerators: List<Accelerator> = DEFAULT_ACCELERATORS,
       isForTestOnly: Boolean = false,
+      defaultAccelerator: Accelerator? = null,
     ): List<Config> {
       return buildList {
         add(TextInputConfig(key = ConfigKeys.NAME))
@@ -219,7 +220,10 @@ open class Config(
         add(
           SegmentedButtonConfig(
             key = ConfigKeys.COMPATIBLE_ACCELERATORS,
-            defaultValue = accelerators.firstOrNull()?.label.orEmpty(),
+            defaultValue =
+              (defaultAccelerator?.takeIf { it in accelerators } ?: accelerators.firstOrNull())
+                ?.label
+                .orEmpty(),
             options = accelerators.map { it.label },
             allowMultiple = true,
           )

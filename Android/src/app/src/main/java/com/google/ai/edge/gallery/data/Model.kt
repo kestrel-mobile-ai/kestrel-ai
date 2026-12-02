@@ -252,7 +252,9 @@ data class Model(
     get() {
       val accelerator =
         Accelerator.fromLabel(getStringConfigValue(ConfigKeys.ACCELERATOR, "").trim())
-      return accelerator ?: backendSpec.defaultAccelerator
+      // Ignore a stale choice the model no longer supports (e.g. CPU on a TPU-only import).
+      return accelerator?.takeIf { it in backendSpec.accelerators || backendSpec.accelerators.isEmpty() }
+        ?: backendSpec.defaultAccelerator
     }
 
   /**

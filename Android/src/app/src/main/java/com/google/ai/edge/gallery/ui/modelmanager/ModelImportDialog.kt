@@ -170,9 +170,15 @@ fun ModelImportDialog(
     }
   val importConfigs =
     remember(uri) {
+      // Files compiled for the Tensor TPU can only run on the NPU, so pre-select it for them.
+      val looksTpuCompiled =
+        listOf("google_tensor", "_tensor_g", "_npu", "_tpu").any {
+          rawFileName.contains(it, ignoreCase = true)
+        }
       Config.createLlmImportConfigs(
         accelerators = SUPPORTED_ACCELERATORS,
         isForTestOnly = ModelUtils.isImportedUrlForTestOnly(uri.toString()),
+        defaultAccelerator = if (looksTpuCompiled) Accelerator.NPU else null,
       )
     }
 

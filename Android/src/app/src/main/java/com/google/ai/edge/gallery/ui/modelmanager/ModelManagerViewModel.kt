@@ -2701,6 +2701,8 @@ constructor(
     val configs: MutableList<Config> =
       createLlmChatConfigs(
           defaultMaxToken = llmMaxToken,
+          // Let the context size of imported models be changed later in the chat settings.
+          defaultMaxContextLength = maxOf(llmMaxToken, IMPORTED_MAX_CONTEXT_LENGTH),
           defaultTopK = info.llmConfig.defaultTopk,
           defaultTopP = info.llmConfig.defaultTopp,
           defaultTemperature = info.llmConfig.defaultTemperature,
@@ -2827,3 +2829,6 @@ constructor(
 private fun getModelCurrentAccelerator(model: Model): Accelerator {
   return model.currentAccelerator ?: Accelerator.GPU
 }
+
+/** Largest context size offered for imported models; matches the import dialog's limit. */
+private const val IMPORTED_MAX_CONTEXT_LENGTH = 8192
